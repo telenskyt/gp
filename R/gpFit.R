@@ -295,6 +295,14 @@ gpFit <- function (gp, method = c('Laplace', 'Laplace-Fisher'),
 	if (!is.null(save.every.iter)) {
 		gp$fit <- fit
 		gp$hyperpar <- gpHyperparImportVector(gp, fit$h)
+		
+		# we should also save the previous iteration info, that normally optimise.gp does when the optimization is done; this way, we e.g. know which iteration was saved :-)
+		gp$fit$iter_info <- iter_info
+		gp$fit$iter_h <- iter_h
+		gp$fit$iter_dmll_dh <- iter_dmll_dh
+		gp$fit$iter_dP_dh <- iter_dP_dh
+		gp$fit$iter_dp_dh <- iter_dp_dh
+		
 		gpFitSaveIteration(gp, save.every.iter)
 	}
 	return(fit)
@@ -336,3 +344,4 @@ capture.all <- function() {
 	names(objects) <- object_names
 	return (objects)
 }
+
