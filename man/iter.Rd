@@ -5,21 +5,56 @@
 \alias{iter.gp}
 \title{Display hyperparameter optimization iterations}
 \usage{
-iter(x, ...)
+iter(x, hyp = NULL, ...)
 
-\method{iter}{gp}(x, ...)
+\method{iter}{gp}(x, hyp = NULL, ...)
 }
 \arguments{
 \item{x}{A fitted object of class \code{gp}.}
 
+\item{hyp}{Optional character vector of hyperparameter patterns. Each pattern
+has the form \code{component.hyperpar}; \code{*} matches all components. For
+example, \code{"*.sigma2"} adds the \code{sigma2} value for every component
+that has this hyperparameter. The selected columns are placed immediately
+after \code{negLogPosterior}.}
+
 \item{...}{Additional arguments, currently ignored.}
 }
 \value{
-Invisibly returns the displayed data frame. For a two-stage fit,
-the returned data frame also contains a \code{stage} column.
+Invisibly returns the displayed data frame, with a \code{stage}
+column identifying the optimization stage.
 }
 \description{
 Displays the recorded objective evaluations and Laplace-approximation
 information for each optimization stage. An asterisk after \code{iter}
 marks the evaluation whose hyperparameters were returned by the optimizer.
+}
+\details{
+The iteration table contains the following columns:
+\describe{
+\item{\code{stage}}{Optimization stage. This column is included in the
+invisibly returned data frame; stages are shown as headings when printed.}
+\item{\code{iter}}{Objective-evaluation number. A trailing \code{*} marks
+the evaluation whose hyperparameters were returned by the optimizer.}
+\item{\code{LA_iterations}}{Number of Laplace-approximation iterations.}
+\item{\code{nlml}}{Negative log marginal likelihood.}
+\item{\code{negLogPosterior}}{Negative log posterior.}
+\item{\code{component.hyperpar}}{Hyperparameter value on the scale used by
+the covariance or likelihood function. These optional columns are selected
+by \code{hyp}. Fixed hyperparameters have the same value in every row.
+For a vector-valued hyperparameter, \code{[i]} is appended to distinguish
+its elements.}
+\item{\code{lastLAObjDiff}}{Last minus preceding Laplace-approximation
+objective value; a positive value means that the objective increased.}
+\item{\code{fStartReset}}{Whether the starting latent values were reset.}
+\item{\code{AUC}}{Area under the ROC curve reported for the evaluation, or
+\code{NA} when it is not available.}
+\item{\code{time}}{Cumulative elapsed optimization time in seconds.}
+\item{\code{obj.diff}}{Current optimization objective minus its value at
+the preceding evaluation.}
+\item{\code{obj.rel.chg}}{\code{obj.diff} divided by the maximum of the
+current objective, preceding objective, and 1.}
+\item{\code{factr}}{Diagnostic showing when the relative objective decrease
+is below a multiple of \code{double.eps}; blank otherwise.}
+}
 }

@@ -19,8 +19,43 @@
 }
 
 
+# Match requested hyperparameters to rows of the model hyperparameter table.
+.gpIterHyperpar <- function(x, hyp)
+{
+	if (is.null(hyp))
+		return(NULL)
+	if (!is.character(hyp))
+		stop("`hyp` must be a character vector of patterns")
+	if (anyNA(hyp) || any(!nzchar(hyp)))
+		stop("`hyp` patterns must be non-missing and non-empty")
+	if (!length(hyp))
+		return(NULL)
+
+	hy <- x$hyperpar
+	identifier <- paste(hy$component, hy$hyperpar, sep = ".")
+	matches <- lapply(hyp, function(pattern)
+		which(grepl(glob2rx(pattern), identifier)))
+	unmatched <- hyp[lengths(matches) == 0]
+	if (length(unmatched))
+		stop("No hyperparameters match `hyp`: ",
+			paste(sQuote(unmatched), collapse = ", "))
+
+	rows <- unique(unlist(matches, use.names = FALSE))
+	column.name <- identifier[rows]
+	repeated <- duplicated(column.name) | duplicated(column.name, fromLast = TRUE)
+	column.name[repeated] <- paste0(column.name[repeated], "[", hy$i[rows][repeated], "]")
+	column.name <- make.unique(column.name)
+
+	iter.column <- rep(NA_integer_, nrow(hy))
+	iter.column[!hy$fixed] <- seq_len(sum(!hy$fixed))
+	list(row = rows, iter.column = iter.column[rows], name = column.name,
+		fixed = hy$fixed[rows], value = hy$value[rows],
+		n.optimized = sum(!hy$fixed))
+}
+
+
 # Prepare one stage of the iteration table.
-.gpIterTable <- function(fit, use.prior, factr)
+.gpIterTable <- function(fit, use.prior, factr, hyp.info)
 {
 	info <- fit[["iter_info"]]
 	if (is.null(info))
@@ -55,9 +90,29 @@
 		factr2 <- factr2 * 10
 	}
 
-	keep <- c("iter", "LA_iterations", "nlml", "negLogPosterior",
-		"lastLAObjDiff", "fStartReset", "AUC", "time")
-	out <- info[, keep, drop = FALSE]
+	keep.before.hyp <- c("iter", "LA_iterations", "nlml", "negLogPosterior")
+	keep.after.hyp <- c("lastLAObjDiff", "fStartReset", "AUC", "time")
+	out <- info[, c(keep.before.hyp, keep.after.hyp), drop = FALSE]
+	if (!is.null(hyp.info)) {
+		hyp.values <- matrix(NA_real_, nrow = nrow(out),
+			ncol = length(hyp.info$row))
+		if (any(!hyp.info$fixed)) {
+			iter.h <- fit[["iter_h"]]
+			if (is.null(dim(iter.h)) || nrow(iter.h) != nrow(out) ||
+				ncol(iter.h) != hyp.info$n.optimized)
+				stop("The fitted model does not contain compatible hyperparameter values for every optimization iteration.")
+		}
+		for (i in seq_along(hyp.info$row)) {
+			if (hyp.info$fixed[i])
+				hyp.values[, i] <- hyp.info$value[i]
+			else
+				hyp.values[, i] <- fit$iter_h[, hyp.info$iter.column[i]]
+		}
+		hyp.values <- as.data.frame(hyp.values, check.names = FALSE)
+		names(hyp.values) <- hyp.info$name
+		out <- cbind(out[, keep.before.hyp, drop = FALSE], hyp.values,
+			out[, keep.after.hyp, drop = FALSE])
+	}
 
 	returned <- rep(FALSE, nrow(out))
 	if (!is.null(fit[["iter_h"]]) &&
@@ -88,13 +143,46 @@
 #' marks the evaluation whose hyperparameters were returned by the optimizer.
 #'
 #' @param x A fitted object of class \code{gp}.
+#' @param hyp Optional character vector of hyperparameter patterns. Each pattern
+#' has the form \code{component.hyperpar}; \code{*} matches all components. For
+#' example, \code{"*.sigma2"} adds the \code{sigma2} value for every component
+#' that has this hyperparameter. The selected columns are placed immediately
+#' after \code{negLogPosterior}.
 #' @param ... Additional arguments, currently ignored.
 #'
-#' @return Invisibly returns the displayed data frame. For a two-stage fit,
-#' the returned data frame also contains a \code{stage} column.
+#' @details The iteration table contains the following columns:
+#' \describe{
+#' \item{\code{stage}}{Optimization stage. This column is included in the
+#' invisibly returned data frame; stages are shown as headings when printed.}
+#' \item{\code{iter}}{Objective-evaluation number. A trailing \code{*} marks
+#' the evaluation whose hyperparameters were returned by the optimizer.}
+#' \item{\code{LA_iterations}}{Number of Laplace-approximation iterations.}
+#' \item{\code{nlml}}{Negative log marginal likelihood.}
+#' \item{\code{negLogPosterior}}{Negative log posterior.}
+#' \item{\code{component.hyperpar}}{Hyperparameter value on the scale used by
+#' the covariance or likelihood function. These optional columns are selected
+#' by \code{hyp}. Fixed hyperparameters have the same value in every row.
+#' For a vector-valued hyperparameter, \code{[i]} is appended to distinguish
+#' its elements.}
+#' \item{\code{lastLAObjDiff}}{Last minus preceding Laplace-approximation
+#' objective value; a positive value means that the objective increased.}
+#' \item{\code{fStartReset}}{Whether the starting latent values were reset.}
+#' \item{\code{AUC}}{Area under the ROC curve reported for the evaluation, or
+#' \code{NA} when it is not available.}
+#' \item{\code{time}}{Cumulative elapsed optimization time in seconds.}
+#' \item{\code{obj.diff}}{Current optimization objective minus its value at
+#' the preceding evaluation.}
+#' \item{\code{obj.rel.chg}}{\code{obj.diff} divided by the maximum of the
+#' current objective, preceding objective, and 1.}
+#' \item{\code{factr}}{Diagnostic showing when the relative objective decrease
+#' is below a multiple of \code{double.eps}; blank otherwise.}
+#' }
+#'
+#' @return Invisibly returns the displayed data frame, with a \code{stage}
+#' column identifying the optimization stage.
 #'
 #' @export
-iter <- function(x, ...)
+iter <- function(x, hyp = NULL, ...)
 {
 	UseMethod("iter")
 }
@@ -103,10 +191,11 @@ iter <- function(x, ...)
 #' @rdname iter
 #' @method iter gp
 #' @export
-iter.gp <- function(x, ...)
+iter.gp <- function(x, hyp = NULL, ...)
 {
 	stages <- .gpOptimizationStages(x)
 	fit <- x[["fit"]]
+	hyp.info <- .gpIterHyperpar(x, hyp)
 
 	use.prior <- TRUE
 	if (!is.null(fit$args$use.prior))
@@ -119,7 +208,7 @@ iter.gp <- function(x, ...)
 	result <- list()
 	returned.marked <- FALSE
 	for (stage in names(stages)) {
-		tab <- .gpIterTable(stages[[stage]], use.prior, factr)
+		tab <- .gpIterTable(stages[[stage]], use.prior, factr, hyp.info)
 		if (is.null(tab))
 			next
 
