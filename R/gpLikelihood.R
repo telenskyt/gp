@@ -69,3 +69,23 @@ gpLik <- function (gp, par = NULL, stages = 1:5, hyperpar = gpHyperparList(gp))
 		
 	gp$lik$stages(data = data, par = par, stages = stages)
 }
+
+
+
+# I am not sure where does this belong to - $lik template, d*.R, pred_dens.R, or here :-)
+# https://groups.google.com/g/tmb-users/c/DdwykJyryYI/m/fDwwCCv_AAAJ
+likIncidenceMatrix <- function (gp, data = gp[["data"]], stage = 4)
+{
+	f <- numeric(gp$GP_size)
+	hyperpar <- gpHyperparList(gp)
+	F <- MakeTape(function(f) {
+		par <- gpGetParForLikTemplate(gp, f, data, hyperpar)
+		gp$lik$stages(data, par, stages = 1:stage)
+	}, numeric(gp$GP_size))	
+	
+	F2 <- F$jacfun(sparse = TRUE)
+
+	incidence_matrix <- as(F2(f), "nsparseMatrix")
+	incidence_matrix
+}
+
