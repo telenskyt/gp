@@ -2,20 +2,12 @@
 # derivative of log likelihood given f w.r.t f (returns vector)
 d1 <- function (gp, f, data = gp$data, hyperpar)
 {
-	cmb <- function(likTemp, data) function(f) {
-		if (gp$lik.reindex2main && gp$GP_factor != "1") { 
-			stopifnot(gpDataHasMainTable(data))	
-			# reindex from the GP_factor to main table in this closure wrapper, so that also the automatic differentiation
-			# gives vector of the dimension of GP_factor!
-			fact_idx <- paste0(gp$GP_factor, "_idx")
-			f <- f[data[[1]][[fact_idx]]]
-		}
-		par <- c(hyperpar[[".lik"]], list(f = f))
-		likTemp$nll(data, par)
-	}
-	# cmb - the closure trick somewhere from the RTMB docs, to tie this to particular data and prevent unnecessary headaches!
 	#mstart(id = "MakeTape", mem_precise = TRUE)
-	F <- MakeTape(cmb(gp$lik, data), numeric(gp$GP_size))
+	F <- MakeTape(function(f) {
+		par <- gpGetParForLikTemplate(gp, f, data, hyperpar)
+		gp$lik$nll(data, par)
+	}, numeric(gp$GP_size))	
+		# cmb wrapper not needed here in this case
 	#mstop(id = "MakeTape")
 
 	res <- drop(F$jacobian(f))
