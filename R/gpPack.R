@@ -31,12 +31,15 @@ gpPackFit <- function(fit, maximum = FALSE)
 	fit$rW <- NULL
 	fit$K <- NULL
 	fit$W <- NULL
-	if (!is.null(fit[["LGOCV"]])) {	
-		fit$LGOCV$pred <- NULL
+	if (!is.null(fit[["LGOCV"]]) && !is.null(fit$LGOCV[["pred"]]) && !is.null(fit$LGOCV$pred[["cov"]])) {	
+		fit$LGOCV$pred$cov <- NULL
+		# unless maximum = TRUE, keep fit$LGOCV$pred$pred
 	}
 	if (maximum) {
 		fit$f <- NULL # nakonec i bez tohoto se da obejit!!! :-))) # ale defaultne necham tam radsi uplne to puvodni, kvuli ruzne num nestabilite....
 		fit$f_cov_masked <- NULL
+		if (!is.null(fit[["LGOCV"]]))
+			fit$LGOCV$pred <- NULL
 	} else
 		rownames(fit$f) <- NULL # rownames take a lot of space! Just one column matrix with them 279872 bytes, without 31440 bytes!!!
 							# And they only had 6 characters each! (nrow = 3881, ncol = 1). R is not very efficient storing them.
