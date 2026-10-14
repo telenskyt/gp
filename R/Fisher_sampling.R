@@ -23,7 +23,7 @@ Fisher_sampling <- function (gp, f, data, hyperpar, fisher)
 		
 		par3 <- modifyList(par2, simdat)
 		
-		nllsum <- gp$lik$stages(data, par3, stages = 4:5)
+		nllsum <- gp$lik$stages(data, par3, stages = 4:6)
 		return(nllsum/samples)
 	}
 	attr(fisher_fun, "eliminate") <- TRUE

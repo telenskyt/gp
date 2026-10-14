@@ -4,7 +4,7 @@
 \alias{gpLik}
 \title{Run the GP likelihood template}
 \usage{
-gpLik(gp, par = NULL, stages = 1:5, hyperpar = gpHyperparList(gp))
+gpLik(gp, par = NULL, stages = 1:6, hyperpar = gpHyperparList(gp))
 }
 \arguments{
 \item{gp}{GP model object}
@@ -16,7 +16,8 @@ gpLik(gp, par = NULL, stages = 1:5, hyperpar = gpHyperparList(gp))
 
 \item{stages}{Integer vector selecting the stages to run. Available stages
 are 1 (terms), 2 (link), 3 (likelihood-specific processing),
-4 (element-wise likelihood), and 5 (negative sum of log likelihoods).
+4 (element-wise likelihood), 5 (element-wise log likelihoods), and
+6 (total negative log likelihood)
 The selected stages are run in this pipeline order; skipped stages are
 not evaluated.}
 

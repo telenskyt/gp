@@ -31,7 +31,8 @@ gpGetParForLikTemplate <- function(gp, f, data, hyperpar)
 #'	`NULL` only when stage 1 is selected.
 #' @param stages Integer vector selecting the stages to run. Available stages
 #'	are 1 (terms), 2 (link), 3 (likelihood-specific processing),
-#'	4 (element-wise likelihood), and 5 (negative sum of log likelihoods).
+#'	4 (element-wise likelihood), 5 (element-wise log likelihoods), and 
+#'	6 (total negative log likelihood)
 #'	The selected stages are run in this pipeline order; skipped stages are
 #'	not evaluated.
 #' @param hyperpar A list of hyperparameter values. Only its `.lik` component is used, and only when
@@ -55,7 +56,7 @@ gpGetParForLikTemplate <- function(gp, f, data, hyperpar)
 #'
 #' @seealso [gpHyperparList()], [gpPredictFromLatent()]
 #' @export
-gpLik <- function (gp, par = NULL, stages = 1:5, hyperpar = gpHyperparList(gp))
+gpLik <- function (gp, par = NULL, stages = 1:6, hyperpar = gpHyperparList(gp))
 {
 	data <- gp$data 
 	if (is.null(par)) {
@@ -69,7 +70,6 @@ gpLik <- function (gp, par = NULL, stages = 1:5, hyperpar = gpHyperparList(gp))
 		
 	gp$lik$stages(data = data, par = par, stages = stages)
 }
-
 
 
 # I am not sure where does this belong to - $lik template, d*.R, pred_dens.R, or here :-)

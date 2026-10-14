@@ -132,11 +132,11 @@ simulate = function (par, samples)
 # returns: negative log likelihood (a single number)
 nll = function (data, par) 
 {
-	stages(data, par, stages = 1:5)
+	stages(data, par, stages = 1:6)
 },
 
 # pick which stages you want to run; data & par must correspond to the stages selected, as will the return value
-stages = function (data, par, stages = 1:5)
+stages = function (data, par, stages = 1:6)
 {
 	if (1 %in% stages) {
 		par2 <- terms(data, par) # might return NULL
@@ -148,18 +148,22 @@ stages = function (data, par, stages = 1:5)
 		par <- link(data, par)
 	if (3 %in% stages)
 		par <- process(data, par)
+	if (all(4:6 %in% stages) && all(c("log", "sum") %in% names(formals(lik.getfun())))) {
+		# both stages to be run; then it is better to calculate the log likelihood directly, if possible (for numerical reasons)
+		par <- -lik(par, log = TRUE, sum = TRUE) # in some cases, even summing directly might optimize things (especially RTMB::MakeTape), see e.g. likBern
+		stages <- setdiff(stages, 4:6)
+	} 
 	if (all(4:5 %in% stages) && "log" %in% names(formals(lik.getfun()))) {
 		# both stages to be run; then it is better to calculate the log likelihood directly, if possible (for numerical reasons)
-		if ("sum" %in% names(formals(lik.getfun())))
-			par <- -lik(par, log = TRUE, sum = TRUE) # in some cases, even summing directly might optimize things (especially RTMB::MakeTape), see e.g. likBern
-		else
-			par <- -sum(lik(par, log = TRUE))
-	} else {
-		if (4 %in% stages)
-			par <- lik(par)
-		if (5 %in% stages)
-			par <- -sum(log(par))
+		par <- lik(par, log = TRUE)
+		stages <- setdiff(stages, 4:5)
 	}
+	if (4 %in% stages)
+		par <- lik(par)
+	if (5 %in% stages)
+		par <- log(par)
+	if (6 %in% stages)
+		par <- -sum(par)
 	return(par)
 },
 
