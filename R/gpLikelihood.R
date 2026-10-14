@@ -74,6 +74,14 @@ gpLik <- function (gp, par = NULL, stages = 1:6, hyperpar = gpHyperparList(gp))
 
 # I am not sure where does this belong to - $lik template, d*.R, pred_dens.R, or here :-)
 # https://groups.google.com/g/tmb-users/c/DdwykJyryYI/m/fDwwCCv_AAAJ
+#
+# A sparse incidence matrix between 
+#	- elementwise likelihood output (default stage 4) - the rows 
+#	- elements of the f vector (GP dimension)
+#
+# This is useful for models where the process stage (3) creates multiple entries for each f[i]
+# and perhaps also for models with reindex2main feature
+
 likIncidenceMatrix <- function (gp, data = gp[["data"]], stage = 4)
 {
 	f <- numeric(gp$GP_size)
