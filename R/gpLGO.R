@@ -34,12 +34,10 @@ gpLGO <- function(gp, fold.col, fold.fact = "1",
 	}
 
 	if (is.null(pred.null)) { # get null model predictions
-		nullFit.args <- lmFit.options
-		nullFit.args$gp <- NULL
-		nullFit.args$formula <- NULL
-		nullFit.args$data <- NULL
-		nullm <- do.call(function(...) lmFit(gp, formula = ~1, data = gp$data, ...), nullFit.args)
-		pred.null <- do.call(function(...) predict(nullm, newdata = gp$data, ...), lmFit.pred.options)
+		pred.null <- gpNullModelPred(gp, lmFit.options, lmFit.pred.options) 
+			# we could use gpNullModelCVPred() instead here, which is more honest and gives slightly worse predictions
+			# but now I think that because that this LGO-CV "cheats" a bit in the sense that it is given the hyperparameters,
+			# it is reasonable that the NULL model "cheats" a bit too :)
 	}
 
 	lgo.pred <- gpLGOpred(gp, fold.col = fold.col, fold.fact = fold.fact, chunked = chunked)
@@ -65,4 +63,57 @@ gpLGO <- function(gp, fold.col, fold.fact = "1",
 	gp$fit$LGOCV$stats <- gp$lik$predPerf(data = gp$data, pred = as.data.frame(pred$pred), pred.null = as.data.frame(pred.null))
 	gp$fit$LGOCV$stats$NLPD <- LGOev$value
 	gp
+}
+
+#' Calculate predictions of a null model (using the whole training dataset)
+#' @param gp GP model object
+#' @param lmFit.options list of options to be passed to \code{\link{lmFit}} when fitting the intercept-only null model.
+#' @param lmFit.pred.options list of options to be passed to the \code{predict.lmFit} method when predicting from the null model.
+#' @export
+#
+# maybe this function is not so necessary because one can call lmFit(gp, formula = ~1) directly... but it is maybe some reminder :)
+gpNullModelPred <- function (gp, 
+	lmFit.options = list(lik.hyperpar = "fix"),
+	lmFit.pred.options = list(type = "terms"))
+{
+	if (!is.null(lmFit.options)) {
+		if (any(c("gp", "formula", "data") %in% names(lmFit.options)))
+			stop("lmFit.options must not contain gp, formula, or data argument")
+	}
+
+	nullFit.args <- lmFit.options
+	nullFit.args$gp <- NULL
+	nullFit.args$formula <- NULL
+	nullFit.args$data <- NULL
+	nullm <- do.call(function(...) lmFit(gp, formula = ~1, data = gp$data, ...), nullFit.args)
+	pred.null <- do.call(function(...) predict(nullm, newdata = gp$data, ...), lmFit.pred.options)
+}
+
+#' Calculate cross-validated predictions of a null model
+#' @param gp GP model object
+#' @param fold.col either a name of a column in the main table, or a vector along factor \code{fold.fact}.
+#'		The column (or the supplied vector) must be a vector of integers from \code{1} to \code{N} (\code{N} being the number of folds),
+#'		specifying the number of the cross-validation fold the given record belongs to.
+#' @param fold.fact a factor along which the cross-validation folds (\code{fold.col}) are specified. Factor \code{"1"} means the folds are specified for the rows of the main table.
+#'		Note that if the GP dimension is given by some real grouping factor (i.e. \code{gp$GP_factor != "1"}), then the \code{fold.fact} must be that factor.
+#' @param lmFit.options list of options to be passed to \code{\link{lmFit}} when fitting the intercept-only null model.
+#' @param lmFit.pred.options list of options to be passed to the \code{predict.lmFit} method when predicting from the null model.
+#' @export
+#
+# maybe this function is not so necessary because one can call lmFitCV(gp, formula = ~1) directly... but it is maybe some reminder :)
+gpNullModelCVPred <- function (gp, fold.col, fold.fact = "1", 
+	lmFit.options = list(lik.hyperpar = "fix"),
+	lmFit.pred.options = list(type = "terms"))
+{
+	if (!is.null(lmFit.options)) {
+		if (any(c("gp", "formula", "data") %in% names(lmFit.options)))
+			stop("lmFit.options must not contain gp, formula, or data argument")
+	}
+
+	nullFit.args <- lmFit.options
+	nullFit.args$gp <- NULL
+	nullFit.args$formula <- NULL
+	nullFit.args$data <- NULL
+	nullmCV <- do.call(function(...) lmFitCV(gp, formula = ~1, data = gp$data, fold.col = fold.col, fold.fact = fold.fact, pred.options = lmFit.pred.options, ...), nullFit.args)
+	nullmCV$fitCV$predCV
 }
