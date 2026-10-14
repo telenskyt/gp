@@ -44,10 +44,15 @@ Note that if the GP dimension is given by some real grouping factor (i.e. \code{
 
 \item{...}{options to be passed to the \code{\link{lmFit}} method.}
 }
+\value{
+object of class lmFit
+}
 \description{
 Function will fit the linear model for each of the N cross-validation folds, and evaluate cross-validation prediction for the whole training data set.
 }
 \details{
+The function evaluates null model (~1) as well, for the performance statistics. If the formula specifies null model already, only null model is evaluated.
+
 The arguments \code{log.fn} and \code{dump.fn} allow for special sequences:
 \itemize{
 \item \code{\%f} - number of the cross-validation fold

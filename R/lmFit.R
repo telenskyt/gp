@@ -30,6 +30,8 @@
 #' @param silent logical; passed to \code{RTMB::MakeADFun}
 #' @param optCtrl list; passed to \code{nlminb(control = )}
 #'
+#' @return object of class lmFit
+#'
 #' @details Note that the model is linear in the \code{formula} specified. If \code{lik.hyperpar = "optimize"}, 
 #' the model is not necessarily linear in these hyperparameters; this is given by the likelihood template defined in the \code{gp} object.
 #'

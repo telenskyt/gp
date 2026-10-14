@@ -49,6 +49,8 @@ the linear model. This table must be of the dimension of \code{gp$GP_factor}. Fo
 \item{optCtrl}{list; passed to \code{nlminb(control = )}}
 }
 \value{
+object of class lmFit
+
 Object of class \code{lmFit}
 }
 \description{

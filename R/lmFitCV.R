@@ -17,7 +17,7 @@
 #' @param pred.options list of options to be passed to the \code{predict.lmFit} method.
 #' @param ... options to be passed to the \code{\link{lmFit}} method.
 #'
-#' @return
+#' @return object of class lmFit
 #'
 #' @details 
 #' The function evaluates null model (~1) as well, for the performance statistics. If the formula specifies null model already, only null model is evaluated.
