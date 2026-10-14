@@ -32,7 +32,8 @@ Imports:
 	Rdpack,
 	Matrix,
 	foreach,
-	lobstr
+	lobstr,
+	cubature
 Suggests: 
     knitr,
     rmarkdown

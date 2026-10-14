@@ -43,7 +43,7 @@ gpLGO <- function(gp, fold.col, fold.fact = "1",
 	lgo.pred <- gpLGOpred(gp, fold.col = fold.col, fold.fact = fold.fact, chunked = chunked)
 
 	mstart(id = "LGO_pred_dens")
-	LGOev <- pred_dens_logit__int(gp, pred = lgo.pred)
+	LGOev <- pred_dens__int(gp, pred = lgo.pred)
 	cat("predictive density calculation took ")
 	mstop(id = "LGO_pred_dens")
 
