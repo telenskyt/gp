@@ -17,7 +17,12 @@
 #' @param pred.options list of options to be passed to the \code{predict.lmFit} method.
 #' @param ... options to be passed to the \code{\link{lmFit}} method.
 #'
-#' @details The arguments \code{log.fn} and \code{dump.fn} allow for special sequences:
+#' @return
+#'
+#' @details 
+#' The function evaluates null model (~1) as well, for the performance statistics. If the formula specifies null model already, only null model is evaluated.
+#'
+#' The arguments \code{log.fn} and \code{dump.fn} allow for special sequences:
 #' - \code{\%f} - number of the cross-validation fold
 #' - \code{\%h} - hostname, i.e. the name of the machine where the worker job runs
 #' - \code{\%p} - process ID of the worker job
@@ -107,11 +112,16 @@ lmFitCV <- function (gp, fold.col, fold.fact = "1", folds = NULL,
 			nullPredCV <- do.call(function(...) predict(nullm, newdata = test_data, ...), pred.options)
 
 			# now fit & predict the linear model
-			fit.args <- lmFit.args
-			fit.args$gp <- NULL
-			fit.args$data <- NULL
-			m <- do.call(function(...) lmFit(gp, data = train_data, ...), fit.args)
-			predCV <- do.call(function(...) predict(m, newdata = test_data, ...), pred.options)
+			if (is_intercept_only_formula(lm$formula)) {
+				m <- nullm
+				predCV <- nullPredCV
+			} else {
+				fit.args <- lmFit.args
+				fit.args$gp <- NULL
+				fit.args$data <- NULL
+				m <- do.call(function(...) lmFit(gp, data = train_data, ...), fit.args)
+				predCV <- do.call(function(...) predict(m, newdata = test_data, ...), pred.options)
+			}
 			
 			list(
 				fold = f,
