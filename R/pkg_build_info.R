@@ -2,6 +2,10 @@
 #
 # it should cover different build paths: RStudio package build, install_github, CRAN, ...
 # see the files in ../tools/ that generate the ../inst/BUILDINFO
+#
+# Note: if you don't find the git_sha in the `git log`, try `git log --all --reflog`,
+# this reveals also the commits that were amended later and are not shown in the default log.
+# `git show <>` should always find it though.
 
 pkg_build_info <- function() 
 {
