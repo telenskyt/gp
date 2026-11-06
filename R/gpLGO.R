@@ -47,9 +47,10 @@ gpLGO <- function(gp, fold.col, fold.fact = "1",
 	cat("predictive density calculation took ")
 	mstop(id = "LGO_pred_dens")
 
-	pred <- as.matrix(data.frame(f = as.numeric(lgo.pred$f)))
-
-	pred <- cbind(pred, f_SE = sqrt(diag(lgo.pred$cov)))
+	pred <- as.matrix(data.frame(
+		f = as.numeric(lgo.pred$f),
+		f_SE = sqrt(diag(lgo.pred$cov))
+	))
 
 	pred <- gpPredictFromLatent(gp = gp, pred = pred, data = gp$data, type = "terms",
 		hyperpar = hyperpar, se.fit = TRUE, cov.fit = TRUE,
