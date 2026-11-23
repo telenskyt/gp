@@ -68,12 +68,13 @@ lmFitCV <- function (gp, fold.col, fold.fact = "1", folds = NULL,
 	
 	wd <- getwd.keepsym()
 	masterPID <- Sys.getpid()
+	intercept.only <- is_intercept_only_formula(lm$formula)
 	#cat("1: getOption('warn') == ", getOption('warn'), "\n")
 	#cat(".packages(): \n")
 	#print(str(.packages()))
 	#fold.run <- foreach (f = folds, .packages = c("gp")) %do_as_needed% {
 	#fold.run <- foreach (f = folds, .packages = c("gp", "RTMB")) %do_as_needed% {	
-	fold.run <- foreach (f = folds, .packages = .packages()) %do_as_needed% {
+	fold.run <- foreach (f = folds, .packages = .packages(), .export = "intercept.only") %do_as_needed% {
 		if (getOption("warn") < 1)
 			options(warn = 1) # tady veskere options() musi byt znova, protoze na worker/cluster se to neexportuje
 		options(show.error.locations = TRUE)
@@ -112,7 +113,7 @@ lmFitCV <- function (gp, fold.col, fold.fact = "1", folds = NULL,
 			nullPredCV <- do.call(function(...) predict(nullm, newdata = test_data, ...), pred.options)
 
 			# now fit & predict the linear model
-			if (is_intercept_only_formula(lm$formula)) {
+			if (intercept.only) {
 				m <- nullm
 				predCV <- nullPredCV
 			} else {
