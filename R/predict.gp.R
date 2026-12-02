@@ -2,7 +2,7 @@
 #'
 #' Predict from a fitted Gaussian process model.
 #'
-#' @param newdata object of class gpData, ***unscaled*** (i.e. not passed through \code{gpDataPrepare()}) data! They must be on the same scale as
+#' @param newdata data for which to predict. Object of class gpData, ***unscaled*** (i.e. not passed through \code{gpDataPrepare()}) data! They must be on the same scale as
 #' the unscaled training dataset used for fitting the model. If \code{NULL} (the default), predictions will be made on the training dataset (which
 #' is going to be super fast if conf.int = FALSE)
 #' @param gp object of class gp, the fitted Gaussian process model
@@ -177,7 +177,7 @@ predict.gp <- function(gp, newdata = NULL, type = c('latent', 'terms', 'response
 	}
 	# pred is now always a matrix, with cols "f" and optionally also "f_SE"
 
-	pred <- gpPredictFromLatent(gp = gp, pred = pred, data = x_new, type = type,
+	pred <- gpPredictFromLatent(gp = gp, pred = pred, newdata = x_new, type = type,
 		hyperpar = hyperpar, se.fit = se.fit, cov.fit = cov.fit, pred.cov = pred.cov,
 		conf.int = conf.int, conf.level = conf.level)
 

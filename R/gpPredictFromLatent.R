@@ -5,10 +5,12 @@
 #' `type = "latent"`, `"terms"`, and `"response"` prediction logic used by
 #' `predict.gp()`.
 #'
+#' See the **Value** section on the information about reindexing.
+#'
 #' @param gp Object of class `gp`.
-#' @param pred Matrix or data frame with column `f`, and optionally `f_SE`.
-#'	The rows must initially be in the dimension of `gp$GP_factor`.
-#' @param data Object of class `gpData` to pass to the likelihood template.
+#' @param pred the latent GP predictions. Matrix or data frame with column `f`, and optionally `f_SE`.
+#'	The rows must initially be in the dimension of `gp$GP_factor`, that is, before reindexing.
+#' @param newdata data for which the predictions were made. Object of class `gpData` to pass to the likelihood template.
 #'	The caller must provide data on the scale expected by the template.
 #' @param type Character; prediction type. Same meaning as in `predict.gp()`.
 #' @param hyperpar List of hyperparameter values, usually from `gpHyperparList(gp)`.
@@ -33,7 +35,7 @@
 #' `cov.fit = TRUE` is currently not supported, matching `predict.gp()`.
 #'
 #' @keywords internal
-gpPredictFromLatent <- function(gp, pred, data, type = c("latent", "terms", "response"),
+gpPredictFromLatent <- function(gp, pred, newdata, type = c("latent", "terms", "response"),
 	hyperpar = gpHyperparList(gp), se.fit = FALSE, cov.fit = FALSE,
 	pred.cov = NULL, conf.int = FALSE, conf.level = 0.95)
 {
@@ -63,10 +65,10 @@ gpPredictFromLatent <- function(gp, pred, data, type = c("latent", "terms", "res
 	if (type == "terms" || type == "response") {
 		# do the same as in gpGetParForLikTemplate(), but reindex not only f, but also pred!
 		if (gp$lik.reindex2main && gp$GP_factor != "1") {
-			stopifnot(gpDataHasMainTable(data))
+			stopifnot(gpDataHasMainTable(newdata))
 			# reindex from the GP_factor to main table, as requested by the template
 			fact_idx <- paste0(gp$GP_factor, "_idx")
-			pred <- pred[data[[1]][[fact_idx]],,drop=FALSE]
+			pred <- pred[newdata[[1]][[fact_idx]],,drop=FALSE]
 			if (cov.fit)
 				stop("type == terms or response used with cov.fit = TRUE and with lik.reindex2main = TRUE; would need to reindex the covariance matrix here, but sounds crazy, reconsider this case")
 		}
@@ -84,12 +86,12 @@ gpPredictFromLatent <- function(gp, pred, data, type = c("latent", "terms", "res
 	}
 
 	if (type == "terms") {
-		terms <- gp$lik$terms(data = data, par) # we are calling $terms and not $stage(stage = 1), because we want just the terms separately
+		terms <- gp$lik$terms(data = newdata, par) # we are calling $terms and not $stage(stage = 1), because we want just the terms separately
 		if (!is.null(terms))
 			pred <- as.matrix(bind_cols(pred, as.matrix(terms))) # we want to keep the return value as matrix, as it has always been
 	}
 	else if (type == "response") {
-		pred <- as.matrix(gp$lik$stages(data = data, par, stages = 1:2)) # in this case, we don't return f and f_SE and the other stuff at the moment... we could though... to reconsider
+		pred <- as.matrix(gp$lik$stages(data = newdata, par, stages = 1:2)) # in this case, we don't return f and f_SE and the other stuff at the moment... we could though... to reconsider
 			# we want to keep the return value as matrix, as it has always been
 	}
 

@@ -302,7 +302,7 @@ predict.lmFit <- function(object, newdata = NULL, type = c('latent', 'terms', 'r
 			# but that doesn't currently happen in this implementation of lmFit()
 	}
 
-	gpPredictFromLatent(gp = object$gp, pred = pred, data = newdata, type = type,
+	gpPredictFromLatent(gp = object$gp, pred = pred, newdata = newdata, type = type,
 		hyperpar = hyperpar, se.fit = se.fit)
 }
 

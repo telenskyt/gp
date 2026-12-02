@@ -52,7 +52,7 @@ gpLGO <- function(gp, fold.col, fold.fact = "1",
 		f_SE = sqrt(diag(lgo.pred$cov))
 	))
 
-	pred <- gpPredictFromLatent(gp = gp, pred = pred, data = gp$data, type = "terms",
+	pred <- gpPredictFromLatent(gp = gp, pred = pred, newdata = gp$data, type = "terms",
 		hyperpar = hyperpar, se.fit = TRUE, cov.fit = TRUE,
 		pred.cov = lgo.pred$cov)
 
