@@ -32,7 +32,19 @@
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu"><li>
+      <a href="../articles/data-prep.html">Data Preparation</a>
+    </li>
+    <li>
+      <a href="../articles/likelihood-templates.html">Writing likelihood templates</a>
+    </li>
+    <li>
+      <a href="../articles/hyperpar.html">Hyperparameter Tuning</a>
+    </li>
+    <li>
       <a href="../articles/a-simple-example.html">A simple example</a>
+    </li>
+    <li>
+      <a href="../articles/lapwing-po.html">Example: presence only data (Lapwing)</a>
     </li>
   </ul></li>
 <li>
@@ -99,7 +111,7 @@
 
 
 <dt id="arg-newdata">newdata<a class="anchor" aria-label="anchor" href="#arg-newdata"></a></dt>
-<dd><p>object of class gpData, <em><strong>unscaled</strong></em> (i.e. not passed through <code><a href="gpDataPrepare.html">gpDataPrepare()</a></code>) data! They must be on the same scale as
+<dd><p>data for which to predict. Object of class gpData, <em><strong>unscaled</strong></em> (i.e. not passed through <code><a href="gpDataPrepare.html">gpDataPrepare()</a></code>) data! They must be on the same scale as
 the unscaled training dataset used for fitting the model. If <code>NULL</code> (the default), predictions will be made on the training dataset (which
 is going to be super fast if conf.int = FALSE)</p></dd>
 

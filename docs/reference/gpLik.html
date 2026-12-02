@@ -34,7 +34,19 @@ Probably will not be part of a normal workflow; servers the user who wants to &q
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu"><li>
+      <a href="../articles/data-prep.html">Data Preparation</a>
+    </li>
+    <li>
+      <a href="../articles/likelihood-templates.html">Writing likelihood templates</a>
+    </li>
+    <li>
+      <a href="../articles/hyperpar.html">Hyperparameter Tuning</a>
+    </li>
+    <li>
       <a href="../articles/a-simple-example.html">A simple example</a>
+    </li>
+    <li>
+      <a href="../articles/lapwing-po.html">Example: presence only data (Lapwing)</a>
     </li>
   </ul></li>
 <li>
@@ -67,7 +79,7 @@ Probably will not be part of a normal workflow; servers the user who wants to "d
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">gpLik</span><span class="op">(</span><span class="va">gp</span>, par <span class="op">=</span> <span class="cn">NULL</span>, stages <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, hyperpar <span class="op">=</span> <span class="fu"><a href="gpHyperparList.html">gpHyperparList</a></span><span class="op">(</span><span class="va">gp</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">gpLik</span><span class="op">(</span><span class="va">gp</span>, par <span class="op">=</span> <span class="cn">NULL</span>, stages <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, hyperpar <span class="op">=</span> <span class="fu"><a href="gpHyperparList.html">gpHyperparList</a></span><span class="op">(</span><span class="va">gp</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -88,7 +100,8 @@ Probably will not be part of a normal workflow; servers the user who wants to "d
 <dt id="arg-stages">stages<a class="anchor" aria-label="anchor" href="#arg-stages"></a></dt>
 <dd><p>Integer vector selecting the stages to run. Available stages
 are 1 (terms), 2 (link), 3 (likelihood-specific processing),
-4 (element-wise likelihood), and 5 (negative sum of log likelihoods).
+4 (element-wise likelihood), 5 (element-wise log likelihoods), and
+6 (total negative log likelihood)
 The selected stages are run in this pipeline order; skipped stages are
 not evaluated.</p></dd>
 

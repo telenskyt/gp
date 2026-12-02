@@ -34,7 +34,19 @@ marks the evaluation whose hyperparameters were returned by the optimizer."><!--
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu"><li>
+      <a href="../articles/data-prep.html">Data Preparation</a>
+    </li>
+    <li>
+      <a href="../articles/likelihood-templates.html">Writing likelihood templates</a>
+    </li>
+    <li>
+      <a href="../articles/hyperpar.html">Hyperparameter Tuning</a>
+    </li>
+    <li>
       <a href="../articles/a-simple-example.html">A simple example</a>
+    </li>
+    <li>
+      <a href="../articles/lapwing-po.html">Example: presence only data (Lapwing)</a>
     </li>
   </ul></li>
 <li>
@@ -67,10 +79,10 @@ marks the evaluation whose hyperparameters were returned by the optimizer.</p>
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">iter</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">iter</span><span class="op">(</span><span class="va">x</span>, hyp <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'gp'</span></span>
-<span><span class="fu">iter</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">iter</span><span class="op">(</span><span class="va">x</span>, hyp <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -81,15 +93,77 @@ marks the evaluation whose hyperparameters were returned by the optimizer.</p>
 <dd><p>A fitted object of class <code>gp</code>.</p></dd>
 
 
+<dt id="arg-hyp">hyp<a class="anchor" aria-label="anchor" href="#arg-hyp"></a></dt>
+<dd><p>Optional character vector of hyperparameter patterns. Each pattern
+has the form <code>component.hyperpar</code>; <code>*</code> matches all components. For
+example, <code>"*.sigma2"</code> adds the <code>sigma2</code> value for every component
+that has this hyperparameter. The selected columns are placed immediately
+after <code>negLogPosterior</code>.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments, currently ignored.</p></dd>
 
 </dl></div>
     <div id="value">
     <h2>Value</h2>
-    <p>Invisibly returns the displayed data frame. For a two-stage fit,
-the returned data frame also contains a <code>stage</code> column.</p>
+    <p>Invisibly returns the displayed data frame, with a <code>stage</code>
+column identifying the optimization stage.</p>
     </div>
+    <div id="details">
+    <h2>Details</h2>
+    <p>The iteration table contains the following columns:</p><dl><dt><code>stage</code></dt>
+<dd><p>Optimization stage. This column is included in the
+invisibly returned data frame; stages are shown as headings when printed.</p></dd>
+
+<dt><code>iter</code></dt>
+<dd><p>Objective-evaluation number. A trailing <code>*</code> marks
+the evaluation whose hyperparameters were returned by the optimizer.</p></dd>
+
+<dt><code>LA_iterations</code></dt>
+<dd><p>Number of Laplace-approximation iterations.</p></dd>
+
+<dt><code>nlml</code></dt>
+<dd><p>Negative log marginal likelihood.</p></dd>
+
+<dt><code>negLogPosterior</code></dt>
+<dd><p>Negative log posterior.</p></dd>
+
+<dt><code>component.hyperpar</code></dt>
+<dd><p>Hyperparameter value on the scale used by
+the covariance or likelihood function. These optional columns are selected
+by <code>hyp</code>. Fixed hyperparameters have the same value in every row.
+For a vector-valued hyperparameter, <code>[i]</code> is appended to distinguish
+its elements.</p></dd>
+
+<dt><code>lastLAObjDiff</code></dt>
+<dd><p>Last minus preceding Laplace-approximation
+objective value; a positive value means that the objective increased.</p></dd>
+
+<dt><code>fStartReset</code></dt>
+<dd><p>Whether the starting latent values were reset.</p></dd>
+
+<dt><code>AUC</code></dt>
+<dd><p>Area under the ROC curve reported for the evaluation, or
+<code>NA</code> when it is not available.</p></dd>
+
+<dt><code>time</code></dt>
+<dd><p>Cumulative elapsed optimization time in seconds.</p></dd>
+
+<dt><code>obj.diff</code></dt>
+<dd><p>Current optimization objective minus its value at
+the preceding evaluation.</p></dd>
+
+<dt><code>obj.rel.chg</code></dt>
+<dd><p><code>obj.diff</code> divided by the maximum of the
+current objective, preceding objective, and 1.</p></dd>
+
+<dt><code>factr</code></dt>
+<dd><p>Diagnostic showing when the relative objective decrease
+is below a multiple of <code>double.eps</code>; blank otherwise.</p></dd>
+
+
+</dl></div>
 
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">

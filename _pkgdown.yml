@@ -1,5 +1,8 @@
 url: https://telenskyt.github.io/gp
 
+toc:
+  depth: 2
+
 news:
   navbar: false
 
@@ -21,3 +24,13 @@ home:
           
           [Report a bug](https://github.com/telenskyt/gp/issues)
 
+
+articles:
+- title: Articles
+  navbar: ~
+  contents:
+  - data-prep
+  - likelihood-templates
+  - hyperpar
+  - a-simple-example
+  - lapwing-po

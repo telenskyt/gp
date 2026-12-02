@@ -1,9 +1,15 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://telenskyt.github.io/gp/404.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/articles/a-simple-example.html</loc></url>
+<url><loc>https://telenskyt.github.io/gp/articles/Data-Prep.html</loc></url>
+<url><loc>https://telenskyt.github.io/gp/articles/Hyperpar.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/articles/index.html</loc></url>
+<url><loc>https://telenskyt.github.io/gp/articles/lapwing-po.html</loc></url>
+<url><loc>https://telenskyt.github.io/gp/articles/likelihood-templates.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/authors.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/index.html</loc></url>
+<url><loc>https://telenskyt.github.io/gp/LGO_NLPD_gradient_derivation.html</loc></url>
+<url><loc>https://telenskyt.github.io/gp/LGO_NLPD_Numerical_Stability_Review.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/LICENSE-text.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/news/index.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/coef.gp.html</loc></url>
@@ -37,6 +43,8 @@
 <url><loc>https://telenskyt.github.io/gp/reference/gpLGO.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/gpLGOpred.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/gpLik.html</loc></url>
+<url><loc>https://telenskyt.github.io/gp/reference/gpNullModelCVPred.html</loc></url>
+<url><loc>https://telenskyt.github.io/gp/reference/gpNullModelPred.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/gpPack.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/gpPredictFromLatent.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/gpUnpack.html</loc></url>
@@ -47,6 +55,8 @@
 <url><loc>https://telenskyt.github.io/gp/reference/is_numeric_finite.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/iter.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/K_matrix.html</loc></url>
+<url><loc>https://telenskyt.github.io/gp/reference/likTempPhased-class.html</loc></url>
+<url><loc>https://telenskyt.github.io/gp/reference/likTempPhased0-class.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/lmFit.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/lmFitCV.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/mask.html</loc></url>
@@ -58,6 +68,7 @@
 <url><loc>https://telenskyt.github.io/gp/reference/predict_expand_link.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/predPerfBern.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/predPerfPois.html</loc></url>
+<url><loc>https://telenskyt.github.io/gp/reference/pred_dens__int.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/scale_cols.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/snnzero.html</loc></url>
 <url><loc>https://telenskyt.github.io/gp/reference/startLog.html</loc></url>

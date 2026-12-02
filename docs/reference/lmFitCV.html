@@ -32,7 +32,19 @@
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu"><li>
+      <a href="../articles/data-prep.html">Data Preparation</a>
+    </li>
+    <li>
+      <a href="../articles/likelihood-templates.html">Writing likelihood templates</a>
+    </li>
+    <li>
+      <a href="../articles/hyperpar.html">Hyperparameter Tuning</a>
+    </li>
+    <li>
       <a href="../articles/a-simple-example.html">A simple example</a>
+    </li>
+    <li>
+      <a href="../articles/lapwing-po.html">Example: presence only data (Lapwing)</a>
     </li>
   </ul></li>
 <li>
@@ -129,9 +141,14 @@ Note that if the GP dimension is given by some real grouping factor (i.e. <code>
 <dd><p>options to be passed to the <code><a href="lmFit.html">lmFit</a></code> method.</p></dd>
 
 </dl></div>
+    <div id="value">
+    <h2>Value</h2>
+    <p>object of class lmFit</p>
+    </div>
     <div id="details">
     <h2>Details</h2>
-    <p>The arguments <code>log.fn</code> and <code>dump.fn</code> allow for special sequences:</p><ul><li><p><code>%f</code> - number of the cross-validation fold</p></li>
+    <p>The function evaluates null model (~1) as well, for the performance statistics. If the formula specifies null model already, only null model is evaluated.</p>
+<p>The arguments <code>log.fn</code> and <code>dump.fn</code> allow for special sequences:</p><ul><li><p><code>%f</code> - number of the cross-validation fold</p></li>
 <li><p><code>%h</code> - hostname, i.e. the name of the machine where the worker job runs</p></li>
 <li><p><code>%p</code> - process ID of the worker job</p></li>
 </ul></div>
