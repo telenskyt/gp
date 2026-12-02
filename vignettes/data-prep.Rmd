@@ -1,0 +1,123 @@
+---
+title: "Data Preparation"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{Data Preparation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+The [`gpData()`](https://telenskyt.github.io/gp/reference/gpData.html) function bundles the data for the Gaussian process model. It constructs a `gpData` object from a named list of tables (`data.frame`'s).
+
+For computation efficiency reasons, this package doesn't work in an usual way where a single `data.frame` is joined from multiple `data.frame`'s. Rather, data is provided as a list of `data.frame`'s (we also call them "tables"), where each table can differ in the type of records that each row represents (and thus also in the number of rows).
+
+## Data structure
+
+There are two main cases:
+
+1. All tables describe the same record type - there is one-to-one correspondence between their rows, and thus they all have the same number of rows.
+
+2. There are tables representing different record types. In that case, there must be a main table (which is first on the list), and this main table contains so called "grouping factors" (columns). These grouping factors represent all the other record types present in the dataset.
+
+Tables whose rows represent given grouping factor must carry an attribute `"fact"` naming that grouping factor - and they need to have a column of that name, which uniquely identifies its rows. Multiple tables can share the same grouping factor, in which case, there must be one-to-one correspondence between their rows.
+
+Tables without grouping factor must represent the same record type as the main table, having one-to-one correspondence between their rows. Throughout the package, absence of a grouping factor is marked as belonging to a special factor `"1"`. However, it doesn't need to be denoted with the `"fact"` attribute in the input data.
+
+Note that if there is only one grouping factor in the data, the main table is not required. That is, all tables can carry the same attribute `"fact"` (same grouping factor) without main table to be present.
+
+The function performs validation checks, not tied to any particular formula or object of class `gp`.
+
+### Additional rules
+
+- Since the special factor value `"1"` denotes absence of a grouping factor throughout the package, naming a factor `"1"` is not allowed.
+
+- Tables that share the same grouping factor (including the special factor `"1"`) must have identical row counts and there is 1:1 correspondence between their rows.
+
+## Example: Atlas prediction data
+
+The Atlas prediction script contains a case where all tables describe the same record type: one row represents one square. Both tables therefore carry the same grouping factor, `Square`, and no main table is needed.
+
+First, the environmental table is restricted to the variables used by the fitted model and the square identifier is added:
+
+```{r atlas-prepare}
+env_vars <- colnames(g$data$env)
+stopifnot(length(setdiff(env_vars, colnames(all.data$env))) == 0)
+
+env <- all.data$env
+env$Square <- env$POLE
+env <- env[,c("Square", env_vars)]
+```
+
+The environmental variables and spatial coordinates are then bundled into a named list. In each table, `Square` is a unique identification of the rows:
+
+```{r atlas-gpdata}
+x <- list(
+	env = structure(env, fact = "Square"),
+	coords = structure(cbind(env[,"Square",drop=FALSE], all.data$spat), fact = "Square")
+)
+
+xx <- gpData(x)
+```
+
+Because both tables share the same grouping factor, they must contain the same squares in the exact same order.
+
+## Example: Lapwing nest survival data
+
+The nest survival project contains tables representing two different record types: nest-days and nests. The first table, `nest_days`, is the main table. It contains the `NestID` grouping factor, which connects each nest-day to one row in the nest-level tables.
+
+Several tables describe the same nest-day records as the main table and therefore do not carry a `"fact"` attribute. The `nests`, `nest_env`, and `coords` tables describe nests, so they carry `fact = "NestID"` and include `NestID` as a unique row identifier:
+
+```{r nestsurv-gpdata}
+nest_days_nests <- nest_days %>%
+	left_join(nests, join_by(NestID))
+
+stopifnot(identical(nest_days_nests, nest_days_nests %>% arrange(NestID, Day)))
+
+lik_f <- as.formula(paste0("~", paste(nest_cat_vars, nest_days_cat_vars, collapse = " + ")))
+nestdays_lik <- model.matrix(lik_f, nest_days_nests)
+stopifnot(nrow(nestdays_lik) == nrow(nest_days_nests))
+
+x <- list(
+	nest_days = nest_days,
+	nestdays_lik = nestdays_lik,
+	nest_days_nests = scale_cols(nest_days_nests, c(nest_env_vars, nest_days_env_vars)),
+	nest_days_env = nest_days[,nest_days_env_vars],
+	nests = structure(nests, fact = "NestID"),
+	nest_env = structure(nests[,c("NestID", nest_env_vars)], fact = "NestID"),
+	coords = structure(coords_jtsk[,c("NestID", "x_km", "y_km")], fact = "NestID")
+)
+
+xx <- gpData(x, has.main.table = TRUE)
+```
+
+Here, `has.main.table = TRUE` explicitly specifies that the first table in the list is the main table. This can be needed when grouping factors don't act as primary keys - unique row IDs - for any table.
+
+All tables without a grouping factor must have one-to-one correspondence with the rows of `nest_days`. All tables carrying `fact = "NestID"` must have the same number of rows and the same `NestID` values in the exact same order.
+
+## Keeping derived data synchronized after subsetting
+
+The optional `.onSubset` argument is a function to be called after every `gpDataSubset()`. It takes the data in its only argument and returns it modified. It must not change the order of the records.
+
+In the nest survival project, it is used to recreate indices derived from the relationship between nests and nest-days whenever the data is subsetted:
+
+```{r nestsurv-onsubset}
+xx <- gpData(x, has.main.table = TRUE, .onSubset = local({
+	index_nest_days <- index_nest_days
+	check_nests_nest_days <- check_nests_nest_days
+	function (x) {
+		nests <- x$nests %>%
+			mutate(NestID = attr(x, "factors")[["NestID"]][["id"]])
+		check_nests_nest_days(nests, x$nest_days)
+		x$nests <- index_nest_days(nests, x$nest_days) %>%
+			select(-NestID)
+		x
+	}
+}))
+```

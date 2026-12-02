@@ -1,0 +1,270 @@
+---
+title: "Example: presence only data (Lapwing)"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+pkgdown:
+  as_is: true
+vignette: >
+  %\VignetteIndexEntry{Example: presence only data (Lapwing)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+In this example, we show how to use the Gaussian Process to model the presence-only data.
+
+## Data preparation
+
+Lets assume we have a presence records (rows with `y = 1`) and we also generated pseudo-absences (rows with `y = 0`):
+
+```{r data-preview}
+library(tidyverse)
+library(gp)
+
+head(d)
+
+#   id  avif_id       date doy year fold.LGO fold5      lat      lon y count slope elevation   area_ha
+# 1  1 15677397 2025-03-31  90 2025      146     1 48.93725 17.41219 1    45  0.55    190.70 24.560237
+# 2  2 15677408 2025-03-31  90 2025      146     1 48.93676 17.38983 1     3  1.07    202.62 52.355996
+# 3  3 15693807 2025-03-31  90 2025       96     4 49.32206 16.45833 1     1  2.34    256.57  3.952684
+# 4  4 15693800 2025-03-31  90 2025       96     4 49.34061 16.48690 1     7  1.90    272.73 13.821865
+# 6  5 15674906 2025-03-30  89 2025       66     3 49.23766 16.09576 1     1  2.21    411.04 24.320400
+# 7  6 15675253 2025-03-30  89 2025      182     4 50.27069 14.56573 1     8  1.41    167.74  6.380896
+```
+
+First, it is important to transform the latitude/longitude coordinates into some projected coordinates that offer the least amount of distortion, 
+so that the euclidean distances between points correspond to real distances. For Czech Republic, very good one to use is JTSK (EPSG:5514):
+
+```{r transform-coordinates}
+## convert WGS-84 to JTSK
+
+library(sf)
+
+# convert to sf object (WGS84 = EPSG:4326)
+coords_wgs84 <- st_as_sf(d[,c('id', 'lat', 'lon')], coords = c('lon', 'lat'), crs = 4326)
+
+# transform to JTSK (EPSG:5514)
+coords_jtsk0 <- st_transform(coords_wgs84, 5514)
+
+# extract X, Y
+coords_jtsk <- cbind(d[,"id",drop=FALSE], st_coordinates(coords_jtsk0)) %>%
+	mutate(
+		x_km = X/1000,
+		y_km = Y/1000,
+		.keep = "unused"
+	)
+```
+
+## Model definition
+### Model definition: covariance formula
+
+Now, let us define the formula for the Gaussian Process covariance matrix:
+
+```{r covariance-formula}
+f <- ~ i:1 + envN:cov.NN.add(env) + env:cov.SE(env) + spat:cov.Matern(coords) + soil:(I|soil_group) + climreg:(I|climatic_region)
+```
+
+There are several additive components. Each component consists of a name, which is before the colon, and can be chosen arbitrarily. After the
+colon follows the definition.
+
+Thus, thee component named `i` is an intercept. Then follows component named `envN` - this is an additive neural network covariance function for the environmental covariates.
+It is used to represent the non-linear relationship of each covariate separately, without interaction. The interaction is represented by the following
+component named `env` - the squared exponential covariance function [`cov.SE`](https://telenskyt.github.io/gp/reference/cov.SE.html).
+
+The component named `spat` represents the spatial effect and uses the reprojected coordinates and the Matérn covariance function. Then follow two other components, which we use to represent the categorical
+covariates in the data. We represent them with individual random effect (symbol `I`) as these can't be well represented in the neural network or squared exponential covariance function.
+
+### Model definition: data bundling
+
+Now, we bundle the data using the [`gpData()`](https://telenskyt.github.io/gp/reference/gpData.html) function, making sure all the tables required by the formula (the table names in the parentheses) are included:
+
+```{r bundle-data}
+xy <- gpData(list(
+	d = d,
+	env = d[, env_vars],
+	coords = coords_jtsk[,c("x_km", "y_km")] # projected coordinates, in kilometers
+), has.main.table = TRUE)
+```
+
+The `d` is the so called main table containing all the data; the `env` are just the environmental covariates (numerical ones) used by the above covariance functions; 
+the categorical covariates soil and climatic_region are present in the main table `d`. See !!! for more details about formating data for the package.
+
+### Model definition: likelihood template
+
+Now we need to define the likelihood function - p(y|f). The likelihood template is defined in stages, see !!! for more details.
+
+First we define the link function, which simply transforms the `f` - the Gaussian Process - to probability by inverse logit function (using the standard [`plogis`](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Logistic.html) function):
+
+```{r link-function}
+PO__link <- function(data, par) 
+{
+	getAll(data, par, warn=FALSE)
+	
+	data.frame(p = plogis(f))
+}
+```
+
+Then we define the process function, which simply arranges the corresponding data with the probabilities:
+
+```{r process-function}
+PO__process <- function(data, par) 
+{
+	list(y = data$d$y, p = par$p)
+}
+```
+
+### Model definition: finalizing and tuning the hyperparameters
+
+Now, we are finally ready to construct the Gaussian process model:
+
+```{r construct-model}
+g <- gp(f, xy, lik = likTempPhased$new(
+			link = PO__link,
+			process = PO__process,
+			lik = "bern" # choose the bernoulli likelihood function
+		))
+```
+
+This command doesn't launch the fitting process yet, which is intentional; at this stage, we get the chance to tune the hyperparameters first:
+
+```{r inspect-hyperparameters}
+print(g$hyperpar)
+```
+
+For example, we might want to increase (!!!overit) the penalization for the length-scales of the squared exponential covariance function used for modelling the interaction of the environmental covariates:
+
+```{r modify-prior}
+hy <- g$hyperpar
+hy$prior[hy$component == "env" & hy$hyperpar == "ls"] <- list(quote(lasso_ls(x, magn = 10 * 2.077589)))
+g$hyperpar <- hy
+```
+
+Or, we might want to set the starting values from another model `g0`:
+
+```{r starting-values}
+g <- gpHyperparStartFromModel(g, g0)
+```
+
+## Fitting the model
+
+Now, we are finally ready to fit the model!
+
+```{r fit-model}
+g <- gpFit(g, two.stage = TRUE)
+```
+
+This might take quite a lot of CPU time and memory, especially for larger datasets.
+
+Always make sure you save that precious computation result first. But, before saving, always compress the model first:
+
+```{r pack-model}
+gpp <- gpPack(g)
+save(gpp, file = "lapwing-gp-model.Rdata")
+```
+
+## Model evaluation by cross-validation
+
+To evaluate the model, we might use the fast LGO-CV (leave-group-out cross-validation) approximation: 
+
+```{r lgo-cv}
+g <- gp:::gpLGO(g, fold.col = "fold.LGO")
+
+print(as.data.frame(g$fit$LGOCV$stats))
+```
+
+This calculates the cross-validation given the hyperparameters which are result of the optimization, assuming that the LGO folds are defined in the column named `fold.LGO`.
+
+We might also choose to calculate the true cross-validation, but this takes a lot of CPU time and memory. 
+
+For example, to do a 5-fold cross-validation using a parallel cluster, we can do this:
+
+```{r five-fold-cv}
+# register cluster of 5 workers for the parallel computation
+library(parallel)
+library(doParallel)
+
+cl <- makeCluster(5)
+registerDoParallel(cl)
+
+g <- gpFitCV(g, fold.col = "fold5", fn.prefix = "po-01-", two.stage = TRUE)
+
+print(as.data.frame(g$fitCV$stats))
+
+gpp <- gpPack(g)
+
+save(gpp, file = "po-01-model-CV.Rdata")
+
+registerDoSEQ() # unregister the parallel background
+stopCluster(cl) # stop the cluster 
+```
+
+This do the 5-fold cross-validation, assuming that the 5-folds are defined in the column named `fold5`; log files will be saved with prefix "po-01-", the packed model will be saved as well, and the cross-validation results will be printed.
+
+## Predictions
+
+Now, we can use the model for predictions. First, let's load the model and unpack it:
+
+```{r predictions-load-model}
+load("file = "po-01-model-CV.Rdata")
+
+g <- gpUnpack(gpp, compute = TRUE)
+```
+
+Now, we need to load the data for predictions and transform them the same way as we did in the training data set:
+
+```{r predictions-data}
+load("data/data_for_predictions-2026-09-16--highres_landuse.RData")
+d <- d[1:1000,] # let's predict just for the first 1000 records
+
+library(sf)
+
+# convert to sf object
+coords_provided <- st_as_sf(d[,c('id', 'lat', 'lon')], coords = c('lon', 'lat'), crs = 4326)
+
+# transform to JTSK (EPSG:5514)
+coords_jtsk0 <- st_transform(coords_provided, 5514)
+
+# extract X, Y
+coords_jtsk <- cbind(d[,"id",drop=FALSE], st_coordinates(coords_jtsk0)) %>%
+	mutate(
+		x_km = X/1000,
+		y_km = Y/1000,
+		.keep = "unused"
+	)
+
+### bundle the data
+
+x <- list(
+	d = d,
+	env = d[, env_vars],
+	coords = coords_jtsk[,c("x_km", "y_km")] # JTSK, in kilometers, as in the Atlas
+)
+
+newdata <- gpData(x, has.main.table = TRUE)
+```
+
+Finally, we can use the `predict` method to make predictions for the `newdata`:
+
+```{r predictions-all-components}
+map <- predict(g, newdata, type = "terms", se.fit = TRUE, conf.int = TRUE)
+```
+
+Now, suppose that we want to make predictions just for the spatial effect - we use the `components` argument:
+
+```{r predictions-spatial-effect}
+map.spat <- predict(g, newdata, type = "terms", components = ~ spat, comp_missing = "avg", se.fit = TRUE, conf.int = TRUE)
+```
+
+Similarly, we can do predictions for all components except for the `spat` component - that would give us the effect of the environment only:
+
+```{r predictions-environment-effect}
+map.env <- predict(g, newdata, type = "terms", components = ~ -spat, comp_missing = "avg", se.fit = TRUE, conf.int = TRUE)
+```
+
+Notice the argument `comp_missing = "avg"` - this means that the missing components will be replaced by their mean value across the training points.
+

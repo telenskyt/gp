@@ -1,0 +1,305 @@
+---
+title: "Writing likelihood templates"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{Writing likelihood templates}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(gp)
+```
+
+Create a template with
+`likTempPhased$new(terms, link, process, lik, f_start)`, then pass it to the
+`lik` argument of `gp()`.
+
+## Stage 1 — `terms(data, par)`
+
+Prepare the additional (apart from `f`) terms for likelihood calculation from
+the likelihood hyperparameters, if there are any.
+
+### Arguments
+
+- `data`: a prepared and scaled `gpData` object; doesn't have to contain `y`
+  (it might be a `newdata` in the prediction context).
+
+- `par`: a list
+
+  - contains likelihood hyperparameters, if there are some; this is the last
+    stage that contains them here (so use them now)
+  - doesn't contain `f`, because this function should not do any calculations
+    based on `f` (that's for later stages)
+
+### Value
+
+A `data.frame` with all the terms (except for `f`) which are needed for further
+likelihood calculation. The number of rows is the same as the length of `f`
+after potential reindexing by `lik.reindex2main`, or 1, in which case the row
+will be repeated.
+
+If `NULL` is returned instead, no additional terms apply.
+
+### Examples
+
+Nest survival - an offset calculated from likelihood hyperparameters:
+
+```r
+nest_surv__terms <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	data.frame(f_offset = data$nestdays_lik %*% par$beta)
+}
+```
+
+A morning/evening effect:
+
+```r
+my_terms <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	data.frame(morning = morning)
+}
+```
+
+A likelihood intercept:
+
+```r
+my_terms <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	data.frame(f_int = f_int)
+}
+```
+
+## Stage 2 — `link(data, par)`
+
+Applies the inverse link or other required transformation.
+
+### Arguments
+
+- `data`: a prepared and scaled `gpData` object; doesn't have to contain `y`
+  (it might be a `newdata` in the prediction context).
+
+- `par`: a `data.frame`, rows corresponding to elements of `f` after potential
+  reindexing by `lik.reindex2main`. Contains `f` (potentially reindexed), plus
+  the additional terms from the previous stage.
+
+### Value
+
+A `data.frame` with the same number of rows as `par`.
+
+### Examples
+
+Daily survival probability with an offset:
+
+```r
+nest_surv__link <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	data.frame(s = plogis(f + f_offset))
+}
+```
+
+Bernoulli probability:
+
+```r
+PA__link <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	data.frame(p = plogis(f))
+}
+```
+
+Different Bernoulli probabilities for morning and evening observations:
+
+```r
+my_link <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	data.frame(p_mor = plogis(f + morning), p_eve = plogis(f))
+}
+```
+
+Poisson mean:
+
+```r
+my_link <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	data.frame(lambda = exp(f))
+}
+```
+
+Different Poisson means for morning and evening observations:
+
+```r
+my_link <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	data.frame(lambda_mor = exp(f + morning), lambda_eve = exp(f))
+}
+```
+
+Poisson mean with a likelihood intercept:
+
+```r
+my_link <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	data.frame(lambda = exp(f + f_int))
+}
+```
+
+## Stage 3 — `process(data, par)`
+
+Processes the values from the previous stage together with the observed data
+and assembles the arguments required by the likelihood.
+
+### Arguments
+
+- `data`: a prepared and scaled `gpData` object; always contains `y` - the
+  training data.
+
+- `par`: the object returned by the previous stage (`link`); normally a
+  `data.frame`.
+
+### Value
+
+An object accepted as `par` by the likelihood function; normally a named list
+or `data.frame` containing the required arguments.
+
+- the package passes this object to the likelihood function without changing it
+- e.g. for `bern` - `y` and `p`; for `pois` - `y` and `lambda`
+- the number of likelihood contributions may differ from length of `f`; all
+  observation-specific arguments must stay aligned
+
+### Examples
+
+Nest survival - daily survival probabilities are converted to the Bernoulli
+observations used by the likelihood:
+
+```r
+nest_surv__process <- function(data, par)
+{
+	getAll(data$nests, par, warn=FALSE)
+
+	y <- integer()
+	p <- numeric()
+	for (i in 1:length(Fate)) {
+		if (NDLastSurvivedRow[i] >= NDFirstRow[i]) {
+			add_p <- s[NDFirstRow[i]:NDLastSurvivedRow[i]]
+			p <- c(p, add_p)
+			y <- c(y, rep(1L, length(add_p)))
+		}
+		if (!is.na(Fate[i]) && Fate[i] == 0) {
+			stopifnot(!is.na(NDFirstNotSurvivedRow[i]))
+			p <- c(p, prod(s[NDFirstNotSurvivedRow[i]:NDLastRow[i]]))
+			y <- c(y, 0L)
+		}
+	}
+	list(y = y, p = p)
+}
+```
+
+A Bernoulli response stored in a `gpData` table:
+
+```r
+PA__process <- function(data, par)
+{
+	list(y = data$d$y, p = par$p)
+}
+```
+
+The same pattern with a differently named table and response:
+
+```r
+PA__process <- function(data, par)
+{
+	list(y = data$visits$present, p = par$p)
+}
+```
+
+The same pattern using `getAll()`:
+
+```r
+my_process <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	list(y = d$present, p = p)
+}
+```
+
+Morning and evening Poisson observations with different means:
+
+```r
+my_process <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	rbind(
+		data.frame(y = d$morning_flight, lambda = lambda_mor)[!is.na(d$morning_flight),],
+		data.frame(y = d$evening_flight, lambda = lambda_eve)[!is.na(d$evening_flight),]
+	)
+}
+```
+
+Morning and evening Poisson observations with the same mean:
+
+```r
+my_process <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	res <- rbind(
+		data.frame(y = d$morning_flight, lambda = lambda)[!is.na(d$morning_flight),],
+		data.frame(y = d$evening_flight, lambda = lambda)[!is.na(d$evening_flight),]
+	)
+	res
+}
+```
+
+Morning and evening Bernoulli observations with the same probability:
+
+```r
+my_process <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	res <- rbind(
+		data.frame(y = sign(d$morning_flight), p = p)[!is.na(d$morning_flight),],
+		data.frame(y = sign(d$evening_flight), p = p)[!is.na(d$evening_flight),]
+	)
+	res
+}
+```
+
+Morning and evening Bernoulli observations with different probabilities:
+
+```r
+my_process <- function(data, par)
+{
+	getAll(data, par, warn=FALSE)
+
+	res <- rbind(
+		data.frame(y = sign(d$morning_flight), p = p_mor)[!is.na(d$morning_flight),],
+		data.frame(y = sign(d$evening_flight), p = p_eve)[!is.na(d$evening_flight),]
+	)
+	res
+}
+```

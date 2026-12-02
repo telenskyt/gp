@@ -1,0 +1,151 @@
+---
+title: "Hyperparameter Tuning"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hyperparameter Tuning}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+Every `gp` object contains the hyperparameter table in `g$hyperpar`. This is
+the complete setup of covariance-function and likelihood hyperparameters used
+when the model is fitted. The table can be inspected and tweaked before calling
+`gpFit()`.
+
+Each row represents one scalar hyperparameter. A vector hyperparameter is
+represented by several rows with the same `component` and `hyperpar`, and is
+distinguished by `i` and, where available, `var`.
+
+## Columns
+
+component
+
+:	name of the covariance component, as specified on the left side of `:` in
+	the GP formula. The special component `.lik` contains likelihood
+	hyperparameters supplied through `lik.hyperpar`.
+
+cov_fun
+
+:	covariance function which defines this hyperparameter, for example `cov.SE`.
+	It is `NA` for `sigma2`, which is added as a general variance hyperparameter
+	of a component rather than being defined by its covariance function. It is
+	also `NA` for likelihood hyperparameters.
+
+hyperpar
+
+:	name of the hyperparameter within the component, for example `sigma2`, `ls`,
+	`ds`, `sigma2_int`, or the name used in `lik.hyperpar`.
+
+len
+
+:	number of scalar elements of the given hyperparameter. The same value is
+	repeated in all rows belonging to one vector hyperparameter.
+
+i
+
+:	one-based index of this scalar element within the hyperparameter. For a
+	scalar hyperparameter, `len` and `i` are both 1.
+
+table
+
+:	name of the data table used by the covariance function to which the
+	hyperparameter belongs. It is `NA` when the hyperparameter is not associated
+	with a particular data table. For likelihood hyperparameters it is `NA`,
+	because the likelihood template itself has to know how to use them.
+
+var
+
+:	variable, factor level, or named vector element to which this row
+	corresponds. For example, separate length-scales have names of columns in the
+	corresponding data table, `sigma2_cat` rows have factor-level names, and named
+	likelihood hyperparameters retain their names. The value `"1"` denotes the
+	intercept element of `sigma2_diag`. It is `NA` if no such name applies.
+
+start
+
+:	starting value on the natural hyperparameter scale. Unless `h` is supplied
+	explicitly, `gpFit(opt.h = TRUE)` starts the optimization, or the first stage
+	of a two-stage optimization, from this column. The second stage starts from
+	`value`.
+
+low
+
+:	lower allowed value on the natural hyperparameter scale. It is used as the
+	lower bound during optimization and when the hyperparameter table is checked.
+
+up
+
+:	upper allowed value on the natural hyperparameter scale. It is used as the
+	upper bound during optimization and when the hyperparameter table is checked.
+
+value
+
+:	current value on the natural hyperparameter scale. It is initialized from
+	`start` and updated with the fitted value after optimization. It is also used
+	when hyperparameters are not optimized, and for rows with `fixed = TRUE`.
+
+fixed
+
+:	logical value specifying whether the hyperparameter is fixed. A `TRUE` row
+	is left out of the vector passed to the optimizer and its `value` is used as
+	it is. A `FALSE` row is optimized.
+
+optim.link
+
+:	link function converting the natural hyperparameter scale to the scale used
+	by the optimizer. The inverse link converts the optimized value back. Current
+	settings include `identity`, `log`, and `cubicrootlog`. The limits in `low`
+	and `up` are transformed using the same link.
+
+prior
+
+:	a list-column containing the expression for the log prior of the
+	hyperparameter. In the expression, `x` is the hyperparameter value on its
+	natural scale. Priors are evaluated for the non-fixed hyperparameters.
+
+## Priors
+
+The priors are, in practice, penalization functions. They are there to prevent
+overfitting: the log prior is added to the marginal log likelihood, so its
+negative acts as a penalty in the objective which is minimized during
+hyperparameter optimization. They don't have to be normalized probability
+densities.
+
+For example, `uniform_lp(x)` returns zero and therefore applies no
+penalization, while expressions such as `sigma2_exp_lp(x, lambda = 3)` or
+`lasso_ls(x, magn = 3 * 2.077589)` penalize particular hyperparameter values.
+The priors are used when `gpFit(use.prior = TRUE)`; with `use.prior = FALSE`
+only the marginal likelihood is optimized.
+
+A prior function is named with the `_lp` suffix and returns the log prior. Its
+gradient has the same name with the `_lpg` suffix. For example,
+`sigma2_exp_lp()` is accompanied by `sigma2_exp_lpg()`.
+
+The `prior` column is a list-column, so a prior for selected rows can be changed
+like this:
+
+```r
+hy <- g$hyperpar
+rows <- hy$component == "envN" & hy$hyperpar == "ls"
+hy$prior[rows] <- list(quote(uniform_lp(x)))
+g$hyperpar <- hy
+gpHyperparCheckAll(g)
+```
+
+## Changing values and fixing hyperparameters
+
+To use a fixed value, set both `value` and `fixed` for the required row. Keeping
+the edit in a local copy makes it easier to inspect before putting it back into
+the model:
+
+```r
+hy <- g$hyperpar
+rows <- hy$component == "envN" & hy$hyperpar == "ls"
+hy$value[rows] <- 20
+hy$fixed[rows] <- TRUE
+g$hyperpar <- hy
+gpHyperparCheckAll(g)
+```
+
+`gpHyperparCheckAll()` checks that both `start` and `value` are between `low`
+and `up`, including fixed rows.
