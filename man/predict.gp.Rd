@@ -32,7 +32,7 @@
 \arguments{
 \item{gp}{object of class gp, the fitted Gaussian process model}
 
-\item{newdata}{object of class gpData, \emph{\strong{unscaled}} (i.e. not passed through \code{gpDataPrepare()}) data! They must be on the same scale as
+\item{newdata}{data for which to predict. Object of class gpData, \emph{\strong{unscaled}} (i.e. not passed through \code{gpDataPrepare()}) data! They must be on the same scale as
 the unscaled training dataset used for fitting the model. If \code{NULL} (the default), predictions will be made on the training dataset (which
 is going to be super fast if conf.int = FALSE)}
 

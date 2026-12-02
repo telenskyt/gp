@@ -22,7 +22,12 @@ pred_dens__int(
 
 \item{pred}{Predictions: a matrix or data frame with columns \code{f} and
 \code{f_SE}, or a list containing \code{f} and a sparse covariance matrix \code{cov}.
-There must be one prediction per latent GP element.}
+There must be one prediction per latent GP element.
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+so it must be of GP dimension (gp$GP_size), not reindexed!!!
+!!! now it doesn't work for true CV, because it doesn't use the CV terms, but the terms calculated from the gp model object hyperparameters!!!!
+(?? plati to jeste tento komentar???)}
 
 \item{tol}{Relative integration tolerance passed to \code{hcubature()}.}
 

@@ -7,7 +7,7 @@
 gpPredictFromLatent(
   gp,
   pred,
-  data,
+  newdata,
   type = c("latent", "terms", "response"),
   hyperpar = gpHyperparList(gp),
   se.fit = FALSE,
@@ -20,10 +20,10 @@ gpPredictFromLatent(
 \arguments{
 \item{gp}{Object of class \code{gp}.}
 
-\item{pred}{Matrix or data frame with column \code{f}, and optionally \code{f_SE}.
-The rows must initially be in the dimension of \code{gp$GP_factor}.}
+\item{pred}{the latent GP predictions. Matrix or data frame with column \code{f}, and optionally \code{f_SE}.
+The rows must initially be in the dimension of \code{gp$GP_factor}, that is, before reindexing.}
 
-\item{data}{Object of class \code{gpData} to pass to the likelihood template.
+\item{newdata}{data for which the predictions were made. Object of class \code{gpData} to pass to the likelihood template.
 The caller must provide data on the scale expected by the template.}
 
 \item{type}{Character; prediction type. Same meaning as in \code{predict.gp()}.}
@@ -60,5 +60,8 @@ main table when \code{gp$lik.reindex2main} requires it. In that reindexed case,
 that have already computed latent predictions for \code{f}. It applies the common
 \code{type = "latent"}, \code{"terms"}, and \code{"response"} prediction logic used by
 \code{predict.gp()}.
+}
+\details{
+See the \strong{Value} section on the information about reindexing.
 }
 \keyword{internal}
