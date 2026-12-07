@@ -69,11 +69,12 @@ If \code{TRUE}, \code{se.fit} will be automatically set to \code{TRUE}, since th
 \item{comp_missing}{how to compensate for missing components (if there are any), in mean and variance of the predictions:
 \describe{
 \item{\code{"avg"}}{each omitted component is replaced by its posterior prediction for the average of that component over the training dataset.
-!!Overit: for these components, the variance/CI corresponds to confidence interval
+For these components, the variance/CI corresponds to confidence interval
 (uncertainty around the mean predictions) and not the prediction interval - see http://www.sthda.com/english/articles/40-regression-analysis/166-predict-in-r-model-predictions-and-confidence-intervals/
 For models which have grouping factors, be aware of how the average is weighted - see CAUTION CAU001 in the code.
 }
-\item{\code{"none"}}{no compensation. In this case, the interpretation of the result's variance isn't much clear (!!!??? why?).}
+\item{\code{"none"}}{no compensation. In this case, the interpretation of the result's variance isn't much clear.
+.}
 }
 Thus, the most reasonable setting now is \code{"avg"}; unless one cares only about the prediction mean (\code{f}) of the latent variable, in which case
 a simple "none" would also do the job.}
@@ -90,7 +91,7 @@ if more different averages with different weights are desired, \code{w} can be a
 \item{maxn}{maximum dataset size (along the \code{gp$GP_factor}) to fit at once; if the dataset is larger, it will be split into chunks of size \code{maxn}
 before predictions are calculated.
 Use \code{Inf} to disable the splitting entirely. Choosing a suitable value may speed up the computation when \code{se.fit = TRUE} and \code{cov.fit = FALSE},
-because the Kxx matrices are then smaller (that's probably the only part where splitting helps) - but testing is needed.
+because the Kxx matrices are then smaller (that's probably the only part where splitting helps) - user might need to check the optimal value as it might be very different in each particular case.
 
 The splitting is only available when \code{newdata} is not \code{NULL}, \code{cov.fit = FALSE}, and
 \code{w}, \code{groupMeans}, \code{Kx.cache}, and \code{Kxx.cache} are all \code{NULL}.

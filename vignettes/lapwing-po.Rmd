@@ -92,11 +92,11 @@ xy <- gpData(list(
 ```
 
 The `d` is the so called main table containing all the data; the `env` are just the environmental covariates (numerical ones) used by the above covariance functions; 
-the categorical covariates soil and climatic_region are present in the main table `d`. See !!! for more details about formating data for the package.
+the categorical covariates soil and climatic_region are present in the main table `d`.<!-- See !!! for more details about formating data for the package. -->
 
 ### Model definition: likelihood template
 
-Now we need to define the likelihood function - p(y|f). The likelihood template is defined in stages, see !!! for more details.
+Now we need to define the likelihood function - p(y|f). The likelihood template is defined in stages<!--, see !!! for more details-->.
 
 First we define the link function, which simply transforms the `f` - the Gaussian Process - to probability by inverse logit function (using the standard [`plogis`](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Logistic.html) function):
 
@@ -136,7 +136,7 @@ This command doesn't launch the fitting process yet, which is intentional; at th
 print(g$hyperpar)
 ```
 
-For example, we might want to increase (!!!overit) the penalization for the length-scales of the squared exponential covariance function used for modelling the interaction of the environmental covariates:
+For example, we might want to increase <!--(!!!overit)--> the penalization for the length-scales of the squared exponential covariance function used for modelling the interaction of the environmental covariates:
 
 ```{r modify-prior}
 hy <- g$hyperpar
@@ -210,7 +210,7 @@ This do the 5-fold cross-validation, assuming that the 5-folds are defined in th
 Now, we can use the model for predictions. First, let's load the model and unpack it:
 
 ```{r predictions-load-model}
-load("file = "po-01-model-CV.Rdata")
+load(file = "po-01-model-CV.Rdata")
 
 g <- gpUnpack(gpp, compute = TRUE)
 ```

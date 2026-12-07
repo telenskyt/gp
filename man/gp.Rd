@@ -45,7 +45,7 @@ One should keep the setting as specific as possible to keep the computation effi
 \value{
 object of class gp - the gaussian process model. Some important slots:
 \describe{
-\item{$hyperpar}{hyperparameter table (see XXX). User is invited to tweak these settings.}
+\item{$hyperpar}{hyperparameter table; see \code{vignette("hyperpar", package = "gp")}. User is invited to tweak these settings.}
 \item{$obsdata}{observed training data, in the original scale, as user supplied them}
 \item{$data}{training data prepared for model fit - converted to matrices, and scaled (standardized) where appropriate}
 }

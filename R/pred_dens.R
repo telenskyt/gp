@@ -100,10 +100,10 @@ pred_dens__int0 <- function(gp, data = gp[["data"]], pred, N = NULL, subdivision
 #'   `f_SE`, or a list containing `f` and a sparse covariance matrix `cov`.
 #'   There must be one prediction per latent GP element.
 #'
-#' !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-#' so it must be of GP dimension (gp$GP_size), not reindexed!!!
-#'			!!! now it doesn't work for true CV, because it doesn't use the CV terms, but the terms calculated from the gp model object hyperparameters!!!!
-#'			(?? plati to jeste tento komentar???)
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# so it must be of GP dimension (gp$GP_size), not reindexed!!!
+#			!!! now it doesn't work for true CV, because it doesn't use the CV terms, but the terms calculated from the gp model object hyperparameters!!!!
+#			(?? plati to jeste tento komentar???)
 #'
 #'
 #' @param tol Relative integration tolerance passed to `hcubature()`.

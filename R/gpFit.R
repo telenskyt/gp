@@ -54,7 +54,8 @@
 #' 2. In the second stage, the restriction applied in the first stage is lifted and all the sigma2 hyper-parameters are allowed to go further down to zero.
 #'
 #' In some cases, where user tries to optimize the CPU time by manually splitting the procedure in multiple steps, it might be a good idea to run both stages only in the last step,
-#' and use only stage 1 in all the previous steps (see Vignette XXX). 
+#' and use only stage 1 in all the previous steps.
+# (!!!see Vignette XXX)
 #' 
 #' If you are running only stage 2 separately, which would make sense only in rare cases (perhaps \code{two.stage = FALSE} is what you need in most of those cases), 
 #' note that stage 2 doesn't start from \code{gp$hyperpar$start}, but from \code{gp$hyperpar$value}.

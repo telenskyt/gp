@@ -10,3 +10,4 @@ obj \%dopar2\% ex
 \if{html}{\out{<div class="sourceCode">}}\preformatted{Enhanced version of \code{\%dopar\%} that works with \code{foreach2()} and takes care of setting correct working directory, logging standard and error output to a log file, and dumping debug info upon error.
 }\if{html}{\out{</div>}}
 }
+\keyword{internal}

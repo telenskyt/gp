@@ -214,6 +214,8 @@ parallelJobWrapper <- function (expr, working.dir = NULL, masterPID = NULL, log.
 	return(res)
 }
 
+# Tato fce se zatim nepouziva, asi tam byl nejaky problem to dotahnout
+#' @keywords internal
 #' Enhanced version of foreach()
 #' 
 #' Enhanced version of \code{foreach()} that takes care of setting correct working directory, logging standard and error output to a log file, and dumping debug info upon error.
@@ -254,13 +256,16 @@ foreach2 <- function (.pass.wd = TRUE, .working.dir = NULL, .log.fn = NULL, .dum
 	obj
 }
 
+
 #' Enhanced version of `%dopar%`
 #' 
 #' 	Enhanced version of \code{\%dopar\%} that works with \code{foreach2()} and takes care of setting correct working directory, logging standard and error output to a log file, and dumping debug info upon error.
-#' @export
 #
 #
 # tato implementace sice funguje, ale jen bohuzel prasacky, ze jsem zkopiroval a upravil kod z foreach::`%dopar%`... a navic by to nefungovalo pro `%do_as_needed%` <- `%do%`
+# Tato fce se zatim nepouziva
+#' @keywords internal
+#' @export
 `%dopar2%` <- function (obj, ex)
 {
 	args <- obj$foreach2
