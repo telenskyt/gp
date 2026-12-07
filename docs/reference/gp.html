@@ -102,38 +102,7 @@
 
 
 <dt id="arg-lik">lik<a class="anchor" aria-label="anchor" href="#arg-lik"></a></dt>
-<dd><p>an object of class likTemp, representing the user-defined template of the likelihood function <code>p(y|f)</code>.</p>
-<p>ORIG DOC TO BE DELETED - MAYBE USE PART OF THESE FOR THE DOCUMENTATION OF CLASS likTemp
-either a single function, or a named list of three functions (three-stage template); these are two ways to supply
-the user-defined negative log likelihood function p(y|f):</p><ol><li><p><code>negLogLik</code> is a single function <code>f(data, par)</code>, taking two parameters:</p><dl><dt>data</dt>
-<dd><p>object of class <code>gpData</code>, containing both predictors and a response variable</p></dd>
-
-<dt><code>par</code></dt>
-<dd><p>a list of parameters (numeric scalars or vectors).
-Always includes <code>f</code>, a numeric vector - result of the gaussian process. The <code>par$f</code> vector can be either of the dimension of the gaussian process,
-or the main table - see the <code>negLogLik.reindex2main</code> parameter. The <code>par</code> parameters list can optionally include other parameters, see the <code>negLogLik.hyperpar</code> argument below.</p></dd>
-
-
-</dl></li>
-<li><p>Logic is similar as in the previous case, but the <code>negLogLik</code> is supplied as a chain of three consecutive functions (three-stage template). Then, <code>negLogLik</code> is a named list of three functions:</p><dl><dt><code>pred.link</code></dt>
-<dd><p>either character or <code>function(data, par)</code>. This is predictor &amp; link component. Processes the parameters into other parameters;
-is also used by <code>predict(type = "response")</code> for predictions,
-therefore, the <code>data</code> might not contain the response variable (thus, the response variable must not be used by this function). Should be either a character string representing
-the name of a link function    (this will be the most frequent case; see !!! for supported link functions), or a <code>function(data, par)</code> (see above for parameter description !!!).
-This function will return a named list of parameters <code>par</code> that will be passed on to the next stage.</p></dd>
-
-<dt><code>process</code></dt>
-<dd><p><code>function(data, par)</code>, this function processes the parameters and the <code>data</code> (which always contain the response variable here) and shapes both
-parameters and data for particular likelihood function. This function should return a named list required by particular likelihood function (see !!!).
-This component is used by cross-validation and Laplace-Fisher approximation.</p></dd>
-
-<dt><code>lik</code></dt>
-<dd><p>function evaluating the likelihood. Either character representing name of likelihood function (see !!! for supported values), or custom <code>function(x)</code> taking <code>x</code> from
-the previous stage.</p></dd>
-
-
-</dl></li>
-</ol></dd>
+<dd><p>an object of class likTemp, representing the user-defined template of the likelihood function <code>p(y|f)</code>.</p></dd>
 
 
 <dt id="arg-lik-hyperpar">lik.hyperpar<a class="anchor" aria-label="anchor" href="#arg-lik-hyperpar"></a></dt>
@@ -169,7 +138,7 @@ If the Gaussian process is running at the dimension of the main table, then it d
     <div id="value">
     <h2>Value</h2>
     <p>object of class gp - the gaussian process model. Some important slots:</p><dl><dt>$hyperpar</dt>
-<dd><p>hyperparameter table (see XXX). User is invited to tweak these settings.</p></dd>
+<dd><p>hyperparameter table; see <code><a href="../articles/hyperpar.html">vignette("hyperpar", package = "gp")</a></code>. User is invited to tweak these settings.</p></dd>
 
 <dt>$obsdata</dt>
 <dd><p>observed training data, in the original scale, as user supplied them</p></dd>

@@ -157,12 +157,13 @@ If <code>TRUE</code>, <code>se.fit</code> will be automatically set to <code>TRU
 <dt id="arg-comp-missing">comp_missing<a class="anchor" aria-label="anchor" href="#arg-comp-missing"></a></dt>
 <dd><p>how to compensate for missing components (if there are any), in mean and variance of the predictions:</p><dl><dt><code>"avg"</code></dt>
 <dd><p>each omitted component is replaced by its posterior prediction for the average of that component over the training dataset.
-!!Overit: for these components, the variance/CI corresponds to confidence interval
+For these components, the variance/CI corresponds to confidence interval
 (uncertainty around the mean predictions) and not the prediction interval - see http://www.sthda.com/english/articles/40-regression-analysis/166-predict-in-r-model-predictions-and-confidence-intervals/
 For models which have grouping factors, be aware of how the average is weighted - see CAUTION CAU001 in the code.</p></dd>
 
 <dt><code>"none"</code></dt>
-<dd><p>no compensation. In this case, the interpretation of the result's variance isn't much clear (!!!??? why?).</p></dd>
+<dd><p>no compensation. In this case, the interpretation of the result's variance isn't much clear.
+.</p></dd>
 
 
 </dl><p>Thus, the most reasonable setting now is <code>"avg"</code>; unless one cares only about the prediction mean (<code>f</code>) of the latent variable, in which case
@@ -188,7 +189,7 @@ if more different averages with different weights are desired, <code>w</code> ca
 <dd><p>maximum dataset size (along the <code>gp$GP_factor</code>) to fit at once; if the dataset is larger, it will be split into chunks of size <code>maxn</code>
 before predictions are calculated.
 Use <code>Inf</code> to disable the splitting entirely. Choosing a suitable value may speed up the computation when <code>se.fit = TRUE</code> and <code>cov.fit = FALSE</code>,
-because the Kxx matrices are then smaller (that's probably the only part where splitting helps) - but testing is needed.</p>
+because the Kxx matrices are then smaller (that's probably the only part where splitting helps) - user might need to check the optimal value as it might be very different in each particular case.</p>
 <p>The splitting is only available when <code>newdata</code> is not <code>NULL</code>, <code>cov.fit = FALSE</code>, and
 <code>w</code>, <code>groupMeans</code>, <code>Kx.cache</code>, and <code>Kxx.cache</code> are all <code>NULL</code>.
 (Note: splitting disabled for now

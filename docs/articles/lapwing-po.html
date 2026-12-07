@@ -163,7 +163,7 @@ network covariance function for the environmental covariates. It is used
 to represent the non-linear relationship of each covariate separately,
 without interaction. The interaction is represented by the following
 component named <code>env</code> - the squared exponential covariance
-function <a href="https://telenskyt.github.io/gp/reference/cov.SE.html"><code>cov.SE</code></a>.</p>
+function <code>cov.SE()</code>.</p>
 <p>The component named <code>spat</code> represents the spatial effect
 and uses the reprojected coordinates and the Matérn covariance function.
 Then follow two other components, which we use to represent the
@@ -174,9 +174,9 @@ in the neural network or squared exponential covariance function.</p>
 <div class="section level3">
 <h3 id="model-definition-data-bundling">Model definition: data bundling<a class="anchor" aria-label="anchor" href="#model-definition-data-bundling"></a>
 </h3>
-<p>Now, we bundle the data using the <a href="https://telenskyt.github.io/gp/reference/gpData.html"><code>gpData()</code></a>
-function, making sure all the tables required by the formula (the table
-names in the parentheses) are included:</p>
+<p>Now, we bundle the data using the <code><a href="../reference/gpData.html">gpData()</a></code> function,
+making sure all the tables required by the formula (the table names in
+the parentheses) are included:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">xy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gpData.html">gpData</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    d <span class="op">=</span> <span class="va">d</span>,</span>
@@ -187,18 +187,17 @@ names in the parentheses) are included:</p>
 data; the <code>env</code> are just the environmental covariates
 (numerical ones) used by the above covariance functions; the categorical
 covariates soil and climatic_region are present in the main table
-<code>d</code>. See !!! for more details about formating data for the
-package.</p>
+<code>d</code>.<!-- See !!! for more details about formating data for the package. --></p>
 </div>
 <div class="section level3">
 <h3 id="model-definition-likelihood-template">Model definition: likelihood template<a class="anchor" aria-label="anchor" href="#model-definition-likelihood-template"></a>
 </h3>
 <p>Now we need to define the likelihood function - p(y|f). The
-likelihood template is defined in stages, see !!! for more details.</p>
+likelihood template is defined in
+stages<!--, see !!! for more details-->.</p>
 <p>First we define the link function, which simply transforms the
 <code>f</code> - the Gaussian Process - to probability by inverse logit
-function (using the standard <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Logistic.html" class="external-link"><code>plogis</code></a>
-function):</p>
+function (using the standard <code><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">stats::plogis()</a></code> function):</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">PO__link</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">par</span><span class="op">)</span> </span>
 <span><span class="op">{</span></span>
@@ -230,9 +229,10 @@ intentional; at this stage, we get the chance to tune the
 hyperparameters first:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">hyperpar</span><span class="op">)</span></span></code></pre></div>
-<p>For example, we might want to increase (!!!overit) the penalization
-for the length-scales of the squared exponential covariance function
-used for modelling the interaction of the environmental covariates:</p>
+<p>For example, we might want to increase <!--(!!!overit)--> the
+penalization for the length-scales of the squared exponential covariance
+function used for modelling the interaction of the environmental
+covariates:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hy</span> <span class="op">&lt;-</span> <span class="va">g</span><span class="op">$</span><span class="va">hyperpar</span></span>
 <span><span class="va">hy</span><span class="op">$</span><span class="va">prior</span><span class="op">[</span><span class="va">hy</span><span class="op">$</span><span class="va">component</span> <span class="op">==</span> <span class="st">"env"</span> <span class="op">&amp;</span> <span class="va">hy</span><span class="op">$</span><span class="va">hyperpar</span> <span class="op">==</span> <span class="st">"ls"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="fu">lasso_ls</span><span class="op">(</span><span class="va">x</span>, magn <span class="op">=</span> <span class="fl">10</span> <span class="op">*</span> <span class="fl">2.077589</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -301,9 +301,10 @@ cross-validation results will be printed.</p>
 </h2>
 <p>Now, we can use the model for predictions. First, let’s load the
 model and unpack it:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"file = "</span>po<span class="sc">-</span><span class="dv">01</span><span class="sc">-</span>model<span class="sc">-</span>CV.Rdata<span class="st">")</span></span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="st">g &lt;- gpUnpack(gpp, compute = TRUE)</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/load.html" class="external-link">load</a></span><span class="op">(</span>file <span class="op">=</span> <span class="st">"po-01-model-CV.Rdata"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gpUnpack.html">gpUnpack</a></span><span class="op">(</span><span class="va">gpp</span>, compute <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Now, we need to load the data for predictions and transform them the
 same way as we did in the training data set:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
