@@ -250,12 +250,14 @@ observations:</p>
 <p>Processes the values from the previous stage together with the
 observed data and assembles the arguments required by the
 likelihood.</p>
+<!-- Needed e.g. for cross-validation or Laplace-Fisher approximation (ale jen jako separatni interface, proto to sem ted nepisu -->
 <div class="section level3">
 <h3 id="arguments-2">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2"></a>
 </h3>
 <ul>
 <li><p><code>data</code>: a prepared and scaled <code>gpData</code>
-object; always contains <code>y</code> - the training data.</p></li>
+object; always contains <code>y</code> - the training data (response
+variable).</p></li>
 <li><p><code>par</code>: the object returned by the previous stage
 (<code>link</code>); normally a <code>data.frame</code>.</p></li>
 </ul>
@@ -264,17 +266,15 @@ object; always contains <code>y</code> - the training data.</p></li>
 <h3 id="value-2">Value<a class="anchor" aria-label="anchor" href="#value-2"></a>
 </h3>
 <p>An object accepted as <code>par</code> by the likelihood function;
-normally a named list or <code>data.frame</code> containing the required
-arguments.</p>
+normally a named list or <code>data.frame</code> containing the
+arguments required to calculate that particular likelihood:</p>
 <ul>
-<li>the package passes this object to the likelihood function without
-changing it</li>
-<li>e.g. for <code>bern</code> - <code>y</code> and <code>p</code>; for
-<code>pois</code> - <code>y</code> and <code>lambda</code>
+<li>e.g. for <code>bern</code> it is <code>y</code> and <code>p</code>;
+for <code>pois</code> it is <code>y</code> and <code>lambda</code>
 </li>
 <li>the number of likelihood contributions may differ from length of
-<code>f</code>; all observation-specific arguments must stay
-aligned</li>
+<code>f</code>, but the likelihood parameter(s) must stay aligned with
+the observed data (y)</li>
 </ul>
 </div>
 <div class="section level3">

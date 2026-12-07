@@ -170,10 +170,12 @@ my_link <- function(data, par)
 Processes the values from the previous stage together with the observed data
 and assembles the arguments required by the likelihood.
 
+<!-- Needed e.g. for cross-validation or Laplace-Fisher approximation (ale jen jako separatni interface, proto to sem ted nepisu -->
+
 ### Arguments
 
 - `data`: a prepared and scaled `gpData` object; always contains `y` - the
-  training data.
+  training data (response variable).
 
 - `par`: the object returned by the previous stage (`link`); normally a
   `data.frame`.
@@ -181,12 +183,10 @@ and assembles the arguments required by the likelihood.
 ### Value
 
 An object accepted as `par` by the likelihood function; normally a named list
-or `data.frame` containing the required arguments.
+or `data.frame` containing the arguments required to calculate that particular likelihood:
 
-- the package passes this object to the likelihood function without changing it
-- e.g. for `bern` - `y` and `p`; for `pois` - `y` and `lambda`
-- the number of likelihood contributions may differ from length of `f`; all
-  observation-specific arguments must stay aligned
+- e.g. for `bern` it is `y` and `p`; for `pois` it is `y` and `lambda`
+- the number of likelihood contributions may differ from length of `f`, but the likelihood parameter(s) must stay aligned with the observed data (y)
 
 ### Examples
 
