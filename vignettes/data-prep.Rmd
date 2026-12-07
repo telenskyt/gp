@@ -14,7 +14,7 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
-The [`gpData()`](https://telenskyt.github.io/gp/reference/gpData.html) function bundles the data for the Gaussian process model. It constructs a `gpData` object from a named list of tables (`data.frame`'s).
+The `gpData()` function bundles the data for the Gaussian process model. It constructs a `gpData` object from a named list of tables (`data.frame`'s).
 
 For computation efficiency reasons, this package doesn't work in an usual way where a single `data.frame` is joined from multiple `data.frame`'s. Rather, data is provided as a list of `data.frame`'s (we also call them "tables"), where each table can differ in the type of records that each row represents (and thus also in the number of rows).
 

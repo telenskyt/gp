@@ -74,14 +74,14 @@ colon follows the definition.
 
 Thus, thee component named `i` is an intercept. Then follows component named `envN` - this is an additive neural network covariance function for the environmental covariates.
 It is used to represent the non-linear relationship of each covariate separately, without interaction. The interaction is represented by the following
-component named `env` - the squared exponential covariance function [`cov.SE`](https://telenskyt.github.io/gp/reference/cov.SE.html).
+component named `env` - the squared exponential covariance function `cov.SE()`.
 
 The component named `spat` represents the spatial effect and uses the reprojected coordinates and the Matérn covariance function. Then follow two other components, which we use to represent the categorical
 covariates in the data. We represent them with individual random effect (symbol `I`) as these can't be well represented in the neural network or squared exponential covariance function.
 
 ### Model definition: data bundling
 
-Now, we bundle the data using the [`gpData()`](https://telenskyt.github.io/gp/reference/gpData.html) function, making sure all the tables required by the formula (the table names in the parentheses) are included:
+Now, we bundle the data using the `gpData()` function, making sure all the tables required by the formula (the table names in the parentheses) are included:
 
 ```{r bundle-data}
 xy <- gpData(list(
@@ -98,7 +98,7 @@ the categorical covariates soil and climatic_region are present in the main tabl
 
 Now we need to define the likelihood function - p(y|f). The likelihood template is defined in stages<!--, see !!! for more details-->.
 
-First we define the link function, which simply transforms the `f` - the Gaussian Process - to probability by inverse logit function (using the standard [`plogis`](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Logistic.html) function):
+First we define the link function, which simply transforms the `f` - the Gaussian Process - to probability by inverse logit function (using the standard `stats::plogis()` function):
 
 ```{r link-function}
 PO__link <- function(data, par) 
